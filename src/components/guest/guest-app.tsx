@@ -29,9 +29,13 @@ export function GuestApp({ data, greeting }: { data: GuestRoomData; greeting: st
 
   // Open the tab named in the address (#breakfast, #activity) and keep it there on reload.
   useEffect(() => {
-    const fromHash = window.location.hash.slice(1) as Tab;
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (TABS.includes(fromHash)) setTab(fromHash);
+    const sync = () => {
+      const fromHash = window.location.hash.slice(1) as Tab;
+      setTab(TABS.includes(fromHash) ? fromHash : "home");
+    };
+    sync();
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
   }, []);
 
   function go(next: Tab) {
