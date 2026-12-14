@@ -95,6 +95,9 @@ alter table public.breakfast_orders enable row level security;
 
 revoke all on public.settings, public.rooms, public.menu_items, public.service_requests, public.breakfast_orders
   from anon, authenticated;
+grant select, insert, update, delete
+  on public.settings, public.rooms, public.menu_items, public.service_requests, public.breakfast_orders
+  to service_role;
 
 -- ---------------------------------------------------------------------------
 -- Guest functions
@@ -464,8 +467,21 @@ $$;
 -- Function privileges: only the server's secret key (service_role) may call them.
 -- ---------------------------------------------------------------------------
 
-revoke execute on all functions in schema public from public, anon, authenticated;
-grant execute on all functions in schema public to service_role;
+-- Only this app's functions (guest_* and staff_*), so other things in the same project are untouched.
+do $$
+declare
+  f regprocedure;
+begin
+  for f in
+    select p.oid::regprocedure
+    from pg_proc p
+    join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'public' and (p.proname like 'guest\_%' or p.proname like 'staff\_%')
+  loop
+    execute format('revoke execute on function %s from public, anon, authenticated', f);
+    execute format('grant execute on function %s to service_role', f);
+  end loop;
+end $$;
 
 
 -- Starting data for Catarina. Run once after 0001_schema.sql.
