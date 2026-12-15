@@ -27,6 +27,17 @@ create table if not exists public.settings (
   updated_at timestamptz not null default now()
 );
 
+-- Added Dec 2026: the "next stay" card on the room page. Empty = hidden.
+-- WhatsApp number in international digits (e.g. 9198xxxxxxxx) for booking the next stay direct.
+alter table public.settings add column if not exists booking_whatsapp text not null default ''
+  check (booking_whatsapp ~ '^[0-9]{0,15}$');
+-- Optional line under it, e.g. a perk for booking direct. Only what the owner has confirmed.
+alter table public.settings add column if not exists book_direct_note text not null default ''
+  check (length(book_direct_note) <= 160);
+-- Review link (e.g. the Google review link once the listing is verified).
+alter table public.settings add column if not exists review_url text not null default ''
+  check (review_url = '' or (review_url ~ '^https://' and length(review_url) <= 300));
+
 create table if not exists public.rooms (
   number int primary key check (number between 1 and 999),
   name text not null check (length(name) between 1 and 60),
@@ -75,6 +86,15 @@ create table if not exists public.breakfast_orders (
   updated_at timestamptz not null default now()
 );
 
+-- Staff phones that turned on notifications (Web Push). One row per phone/browser.
+create table if not exists public.push_subscriptions (
+  endpoint text primary key check (endpoint ~ '^https://' and length(endpoint) <= 1000),
+  p256dh text not null check (length(p256dh) <= 200),
+  auth text not null check (length(auth) <= 100),
+  label text not null default '' check (length(label) <= 120),
+  created_at timestamptz not null default now()
+);
+
 create index if not exists service_requests_room_created on public.service_requests (room_number, created_at desc);
 create index if not exists service_requests_created on public.service_requests (created_at desc);
 create index if not exists breakfast_orders_room_created on public.breakfast_orders (room_number, created_at desc);
@@ -89,11 +109,14 @@ alter table public.rooms enable row level security;
 alter table public.menu_items enable row level security;
 alter table public.service_requests enable row level security;
 alter table public.breakfast_orders enable row level security;
+alter table public.push_subscriptions enable row level security;
 
-revoke all on public.settings, public.rooms, public.menu_items, public.service_requests, public.breakfast_orders
+revoke all on public.settings, public.rooms, public.menu_items, public.service_requests, public.breakfast_orders,
+  public.push_subscriptions
   from anon, authenticated;
 grant select, insert, update, delete
-  on public.settings, public.rooms, public.menu_items, public.service_requests, public.breakfast_orders
+  on public.settings, public.rooms, public.menu_items, public.service_requests, public.breakfast_orders,
+  public.push_subscriptions
   to service_role;
 
 -- ---------------------------------------------------------------------------
@@ -254,7 +277,7 @@ begin
   values (p_room, v_lines, v_total, v_note, v_deliver)
   returning id into v_id;
 
-  return jsonb_build_object('id', v_id, 'total', v_total);
+  return jsonb_build_object('id', v_id, 'total', v_total, 'items', v_lines, 'deliver_at', v_deliver);
 end;
 $$;
 
@@ -328,25 +351,35 @@ as $$
   );
 $$;
 
+drop function if exists public.staff_save_settings(text, text, text, boolean);
+
 create or replace function public.staff_save_settings(
   p_property_name text,
   p_staff_phone text,
   p_breakfast_hours text,
-  p_show_prices boolean
+  p_show_prices boolean,
+  p_booking_whatsapp text default '',
+  p_book_direct_note text default '',
+  p_review_url text default ''
 )
 returns jsonb
 language plpgsql
 set search_path = public
 as $$
 begin
-  insert into public.settings (id, property_name, staff_phone, breakfast_hours, show_prices, updated_at)
+  insert into public.settings (id, property_name, staff_phone, breakfast_hours, show_prices,
+                               booking_whatsapp, book_direct_note, review_url, updated_at)
   values (true, btrim(p_property_name), btrim(coalesce(p_staff_phone, '')), btrim(coalesce(p_breakfast_hours, '')),
-          coalesce(p_show_prices, true), now())
+          coalesce(p_show_prices, true), btrim(coalesce(p_booking_whatsapp, '')),
+          btrim(coalesce(p_book_direct_note, '')), btrim(coalesce(p_review_url, '')), now())
   on conflict (id) do update set
     property_name = excluded.property_name,
     staff_phone = excluded.staff_phone,
     breakfast_hours = excluded.breakfast_hours,
     show_prices = excluded.show_prices,
+    booking_whatsapp = excluded.booking_whatsapp,
+    book_direct_note = excluded.book_direct_note,
+    review_url = excluded.review_url,
     updated_at = now();
   return jsonb_build_object('ok', true);
 end;
@@ -458,6 +491,45 @@ begin
   delete from public.menu_items where id = p_id;
   return jsonb_build_object('id', p_id);
 end;
+$$;
+
+-- ---------------------------------------------------------------------------
+-- Staff notifications (Web Push)
+-- ---------------------------------------------------------------------------
+
+create or replace function public.staff_push_save(p_endpoint text, p_p256dh text, p_auth text, p_label text default '')
+returns jsonb
+language plpgsql
+set search_path = public
+as $$
+begin
+  insert into public.push_subscriptions (endpoint, p256dh, auth, label)
+  values (p_endpoint, p_p256dh, p_auth, left(coalesce(p_label, ''), 120))
+  on conflict (endpoint) do update set p256dh = excluded.p256dh, auth = excluded.auth, label = excluded.label;
+  return jsonb_build_object('ok', true);
+end;
+$$;
+
+create or replace function public.staff_push_remove(p_endpoint text)
+returns jsonb
+language plpgsql
+set search_path = public
+as $$
+begin
+  delete from public.push_subscriptions where endpoint = p_endpoint;
+  return jsonb_build_object('ok', true);
+end;
+$$;
+
+-- Every subscribed phone; the server sends each new request or order to all of them.
+create or replace function public.staff_push_list()
+returns jsonb
+language sql
+stable
+set search_path = public
+as $$
+  select coalesce(jsonb_agg(jsonb_build_object('endpoint', endpoint, 'p256dh', p256dh, 'auth', auth)), '[]'::jsonb)
+  from public.push_subscriptions;
 $$;
 
 -- ---------------------------------------------------------------------------

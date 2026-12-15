@@ -4,6 +4,7 @@ import { useEffect, useState, useTransition } from "react";
 import { ChevronDown, Clock, Coffee, CircleCheck, X } from "lucide-react";
 import { setOrderStatus, setRequestStatus } from "@/app/actions";
 import { NewAlert } from "@/components/new-alert";
+import { PushSetup } from "./push-setup";
 import { SERVICES } from "@/components/guest/service";
 import { ORDER_STATUS_LABELS, REQUEST_LABELS, REQUEST_STATUS_LABELS, formatPrice, formatTime } from "@/lib/format";
 import type { BreakfastOrder, OrderStatus, RequestStatus, ServiceRequest, StaffBoardData } from "@/lib/types";
@@ -126,7 +127,7 @@ function JobCard({ job, roomName, now }: { job: Job; roomName: string; now: numb
   );
 }
 
-export function StaffBoard({ data, renderedAt }: { data: StaffBoardData; renderedAt: string }) {
+export function StaffBoard({ data, renderedAt, vapidKey }: { data: StaffBoardData; renderedAt: string; vapidKey: string }) {
   const now = useNow();
   const [filter, setFilter] = useState<number | "all">("all");
   const { rooms, requests, orders } = data;
@@ -155,8 +156,12 @@ export function StaffBoard({ data, renderedAt }: { data: StaffBoardData; rendere
             <span className="pulse-dot" /> Live · updated {formatTime(renderedAt)}
           </span>
         </div>
-        <NewAlert newIds={newIds} />
+        <div className="row" style={{ gap: 8 }}>
+          <NewAlert newIds={newIds} />
+        </div>
       </div>
+
+      <PushSetup vapidKey={vapidKey} />
 
       <div className="stats">
         <div className={`stat ${newIds.length ? "hot" : ""}`}>

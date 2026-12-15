@@ -2,6 +2,7 @@ import { AutoRefresh } from "@/components/auto-refresh";
 import { StaffBoard } from "@/components/staff/board";
 import { StaffNav } from "@/components/staff-nav";
 import { rpc } from "@/lib/db";
+import { vapidPublicKey } from "@/lib/push";
 import { requireStaff } from "@/lib/session";
 import type { StaffBoardData } from "@/lib/types";
 
@@ -15,7 +16,7 @@ export default async function StaffPage() {
     <div className="s-shell">
       <AutoRefresh seconds={5} />
       <StaffNav active="/staff" />
-      <StaffBoard data={data} renderedAt={new Date().toISOString()} />
+      <StaffBoard data={data} renderedAt={new Date().toISOString()} vapidKey={vapidPublicKey()} />
     </div>
   );
 }

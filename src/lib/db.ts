@@ -26,7 +26,10 @@ export type RpcName =
   | "staff_set_wifi_all"
   | "staff_save_menu_item"
   | "staff_delete_menu_item"
-  | "staff_set_menu_item_available";
+  | "staff_set_menu_item_available"
+  | "staff_push_save"
+  | "staff_push_remove"
+  | "staff_push_list";
 
 /** Error codes raised by the SQL functions. Anything else becomes "unknown". */
 const KNOWN_CODES = ["not_found", "room_closed", "bad_request", "bad_items", "too_many"] as const;

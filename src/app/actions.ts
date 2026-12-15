@@ -2,7 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { DbError, rpc } from "@/lib/db";
+import { REQUEST_LABELS } from "@/lib/format";
+import { notifyOne, notifyStaff } from "@/lib/push";
 import { endStaffSession, pinMatches, requireStaff, startStaffSession } from "@/lib/session";
 import type { OrderStatus, RequestKind, RequestStatus } from "@/lib/types";
 
@@ -39,6 +42,15 @@ export async function sendRequest(room: number, kind: RequestKind, message: stri
   } catch (error) {
     return guestError(error);
   }
+  const note = String(message ?? "").trim();
+  // Sent after the guest already has the answer, so a slow push service never delays them.
+  after(() =>
+    notifyStaff({
+      title: kind === "call_staff" ? `Room ${room} is calling staff` : `Room ${room}: ${REQUEST_LABELS[kind]}`,
+      body: note ? `“${note.slice(0, 140)}”` : "Tap to open the board.",
+      tag: `request-${room}-${kind}`,
+    }),
+  );
   revalidatePath(`/room/${room}`);
   return { ok: true };
 }
@@ -54,12 +66,29 @@ export async function placeOrder(
     .filter((item) => typeof item?.id === "string" && Number.isInteger(item.qty) && item.qty > 0)
     .map((item) => ({ id: item.id, qty: item.qty }));
   try {
-    const result = await rpc<{ id: string; total: number | null }>("guest_order", {
+    const result = await rpc<{
+      id: string;
+      total: number | null;
+      items?: { name: string; qty: number }[];
+      deliver_at?: string;
+    }>("guest_order", {
       p_room: roomNumber(room),
       p_items: clean,
       p_note: String(note ?? "").slice(0, 500),
       p_deliver_at: String(deliverAt ?? "").slice(0, 40),
     });
+    after(() =>
+      notifyStaff({
+        title: `Room ${room}: breakfast order`,
+        body: [
+          (result?.items ?? []).map((line) => `${line.qty}× ${line.name}`).join(", "),
+          result?.deliver_at ? `Bring: ${result.deliver_at}` : "",
+        ]
+          .filter(Boolean)
+          .join(" · "),
+        tag: `order-${result?.id ?? room}`,
+      }),
+    );
     revalidatePath(`/room/${room}`);
     return { ok: true, total: result?.total ?? null };
   } catch (error) {
@@ -113,6 +142,22 @@ function done(tab: "property" | "rooms" | "menu", saved: string): never {
   redirect(`/staff/setup?tab=${tab}&saved=${saved}`);
 }
 
+// "+91 98123 45678" or "098123 45678" -> "919812345678"; a 10-digit Indian mobile gets 91 in front.
+function whatsappDigits(value: string): string {
+  let digits = value.replace(/\D/g, "").replace(/^0+/, "");
+  if (digits.length === 10) digits = `91${digits}`;
+  return digits.length >= 11 && digits.length <= 15 ? digits : "";
+}
+
+function reviewUrl(value: string): string {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" ? url.toString() : "";
+  } catch {
+    return "";
+  }
+}
+
 export async function saveSettings(form: FormData): Promise<void> {
   await requireStaff();
   await rpc("staff_save_settings", {
@@ -120,6 +165,9 @@ export async function saveSettings(form: FormData): Promise<void> {
     p_staff_phone: text(form, "staff_phone", 20).replace(/[^\d+]/g, ""),
     p_breakfast_hours: text(form, "breakfast_hours", 60),
     p_show_prices: form.get("show_prices") === "on",
+    p_booking_whatsapp: whatsappDigits(text(form, "booking_whatsapp", 24)),
+    p_book_direct_note: text(form, "book_direct_note", 160),
+    p_review_url: reviewUrl(text(form, "review_url", 300)),
   });
   done("property", "settings");
 }
@@ -179,4 +227,40 @@ export async function setMenuItemAvailable(id: string, available: boolean): Prom
   await rpc("staff_set_menu_item_available", { p_id: id, p_available: available });
   revalidatePath("/staff/setup");
   revalidatePath("/room/[room]", "page");
+}
+
+// ---------------------------------------------------------------------------
+// Staff notifications
+// ---------------------------------------------------------------------------
+
+type PushSubscriptionInput = { endpoint?: unknown; keys?: { p256dh?: unknown; auth?: unknown } };
+
+function cleanSubscription(input: PushSubscriptionInput) {
+  const endpoint = String(input?.endpoint ?? "");
+  const p256dh = String(input?.keys?.p256dh ?? "");
+  const auth = String(input?.keys?.auth ?? "");
+  if (!endpoint.startsWith("https://") || endpoint.length > 1000 || !p256dh || p256dh.length > 200 || !auth || auth.length > 100) {
+    return null;
+  }
+  return { endpoint, p256dh, auth };
+}
+
+/** Saves this phone's subscription and, unless test is false, sends it a test notification. */
+export async function savePushSubscription(input: PushSubscriptionInput, label: string, test = true): Promise<{ ok: boolean }> {
+  await requireStaff();
+  const sub = cleanSubscription(input);
+  if (!sub) return { ok: false };
+  await rpc("staff_push_save", { p_endpoint: sub.endpoint, p_p256dh: sub.p256dh, p_auth: sub.auth, p_label: String(label ?? "").slice(0, 120) });
+  if (!test) return { ok: true };
+  const sent = await notifyOne(sub, {
+    title: "Notifications are on",
+    body: "This phone will now get every new request and breakfast order, even when the app is closed.",
+    tag: "catarina-test",
+  });
+  return { ok: sent };
+}
+
+export async function removePushSubscription(endpoint: string): Promise<void> {
+  await requireStaff();
+  await rpc("staff_push_remove", { p_endpoint: String(endpoint ?? "").slice(0, 1000) });
 }

@@ -15,7 +15,8 @@ export function buildActivity(requests: ServiceRequest[], orders: BreakfastOrder
     ...requests.map((request) => ({
       type: "request" as const,
       at: request.created_at,
-      active: request.status === "new" || request.status === "in_progress",
+      // Guests don't see the progress of service requests, only that they asked.
+      active: false,
       request,
     })),
     ...orders.map((order) => ({
@@ -32,7 +33,7 @@ export function ActivityCard({ entry, showPrices }: { entry: ActivityEntry; show
     const { request } = entry;
     const Icon = SERVICES[request.kind]?.icon ?? Coffee;
     return (
-      <div className={`track ${entry.active ? "" : "done"}`}>
+      <div className="track request">
         <div className="track-top">
           <div className="track-icon">
             <Icon />
@@ -40,19 +41,11 @@ export function ActivityCard({ entry, showPrices }: { entry: ActivityEntry; show
           <div className="grow">
             <strong>{REQUEST_LABELS[request.kind]}</strong>
             <p className="tiny muted" suppressHydrationWarning>
-              {formatTime(request.created_at)}
+              Requested at {formatTime(request.created_at)}
               {request.message ? ` · “${request.message}”` : ""}
             </p>
           </div>
-          {entry.active ? <span className="pulse-dot" aria-hidden="true" /> : null}
         </div>
-        {request.status === "cancelled" ? (
-          <span className="chip chip-cancelled" style={{ width: "max-content" }}>
-            Cancelled
-          </span>
-        ) : (
-          <Steps type="request" status={request.status} />
-        )}
       </div>
     );
   }

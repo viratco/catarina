@@ -3,6 +3,11 @@ export type Settings = {
   staff_phone: string;
   breakfast_hours: string;
   show_prices: boolean;
+  /** Digits only, e.g. 919812345678. Empty hides the "next stay" card. */
+  booking_whatsapp: string;
+  book_direct_note: string;
+  /** https link for reviews. Empty hides the review card. */
+  review_url: string;
 };
 
 export type Room = {

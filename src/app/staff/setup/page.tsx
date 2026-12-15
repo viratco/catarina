@@ -151,6 +151,27 @@ export default async function SetupPage({ searchParams }: Props) {
             <label className="switch">
               <input type="checkbox" name="show_prices" defaultChecked={settings.show_prices} /> Show breakfast prices to guests
             </label>
+
+            <h3 style={{ fontSize: "1.1rem", marginTop: 10 }}>Next stay and reviews</h3>
+            <div className="form-grid">
+              <label className="field">
+                <span>WhatsApp number for bookings</span>
+                <input className="input" name="booking_whatsapp" type="tel" defaultValue={settings.booking_whatsapp ? `+${settings.booking_whatsapp}` : ""} placeholder="+91 98…" />
+              </label>
+              <label className="field">
+                <span>Short note under it (optional)</span>
+                <input className="input" name="book_direct_note" defaultValue={settings.book_direct_note} maxLength={160} placeholder="e.g. a perk for booking direct" />
+              </label>
+              <label className="field">
+                <span>Review link (optional)</span>
+                <input className="input" name="review_url" type="url" defaultValue={settings.review_url} maxLength={300} placeholder="https://g.page/r/…" />
+              </label>
+            </div>
+            <p className="tiny muted">
+              With a WhatsApp number, guests see a &ldquo;Come back to Catarina&rdquo; card with a Book on WhatsApp button. Leave it
+              empty to hide the card. Airbnb&rsquo;s rules don&rsquo;t allow inviting its guests to book outside Airbnb, so clear the
+              number if that matters for the guests staying now. Only promise a perk in the note that you will give.
+            </p>
             <div className="row">
               <button className="btn btn-dark btn-sm">Save</button>
               <Saved when={saved === "settings"} />

@@ -82,7 +82,6 @@ export function ServiceSheet({
   onClose,
   onSent,
   onError,
-  onTrack,
 }: {
   room: number;
   roomName: string;
@@ -90,7 +89,6 @@ export function ServiceSheet({
   onClose: () => void;
   onSent: () => void;
   onError: (message: string) => void;
-  onTrack: () => void;
 }) {
   const [note, setNote] = useState("");
   const [sent, setSent] = useState(false);
@@ -124,25 +122,15 @@ export function ServiceSheet({
         sent ? (
           <div className="success">
             <SuccessCheck />
-            <h2>{option.kind === "call_staff" ? "Staff are on the way" : "Request sent"}</h2>
+            <h2>{option.kind === "call_staff" ? "We've told the team" : "Request sent"}</h2>
             <p className="muted">
-              The team can see it now, tagged {roomName}. You can follow it in Activity.
+              {option.kind === "call_staff"
+                ? `Someone will come to ${roomName} shortly.`
+                : `The team has your request for ${roomName} and will take care of it shortly.`}
             </p>
-            <div className="row" style={{ width: "100%", marginTop: 8 }}>
-              <button
-                type="button"
-                className="btn btn-lg grow"
-                onClick={() => {
-                  close();
-                  onTrack();
-                }}
-              >
-                Track it
-              </button>
-              <button type="button" className="btn btn-lg btn-dark grow" onClick={close}>
-                Done
-              </button>
-            </div>
+            <button type="button" className="btn btn-lg btn-dark" style={{ width: "100%", marginTop: 8 }} onClick={close}>
+              Done
+            </button>
           </div>
         ) : (
           <>

@@ -4,18 +4,19 @@ Guest-services web app for **Catarina by Sandane Homes** (5 suites, Sushant Lok 
 Each room has a QR code. A guest scans it and gets an app-like page for that room:
 
 - **Home**: Wi-Fi network and password with Copy buttons, a one-tap **Call staff to my room**, quick requests
-  (fresh towels, room cleaning, drinking water, pillows & blanket, something else), and live status of
-  anything they've asked for.
+  (fresh towels, room cleaning, drinking water, pillows & blanket, something else), and a "Come back to
+  Catarina" card (book the next stay on WhatsApp) plus a review link, both optional.
 - **Breakfast**: the menu by section, add/remove with steppers, a delivery time (later today during
   breakfast hours, otherwise tomorrow morning), a note for the kitchen, and the total.
-- **Activity**: every request and order with a live progress bar (Sent → On the way → Done,
-  Received → Preparing → Delivered).
+- **Activity**: what the guest asked for. Breakfast orders show live progress (Received → Preparing →
+  Delivered); service requests only show that they were sent, never a staff status.
 
 Staff sign in at **/staff** with a PIN keypad:
 
 - **Board**: one live queue of open requests and orders, newest needs first, filterable by room. Each card has
   one big next-step button (On my way → Mark done, Start preparing → Mark delivered). Anything waiting too long
-  turns red. It refreshes every 5 seconds and can beep and vibrate on new items.
+  turns red. It refreshes every 5 seconds and can beep and vibrate on new items. Installed on a phone's home
+  screen, it also gets **push notifications** for new requests and orders, even when the app is closed.
 - **Setup**: Wi-Fi (one network for all rooms, or per room), room names, pausing a room, the breakfast menu
   (add/edit/delete, one-tap "sold out" switch, prices), caretaker phone, breakfast hours, show/hide prices.
 - **QR codes**: printable cards for every room.
@@ -80,6 +81,11 @@ browser. Later schema changes go in a new file in `supabase/migrations/`; run `n
    | `STAFF_PIN` | the PIN staff will type (6+ digits recommended) |
    | `SESSION_SECRET` | output of `openssl rand -base64 48` |
    | `NEXT_PUBLIC_APP_URL` | the final address, e.g. `https://rooms.sandanehomes.com` |
+   | `VAPID_PUBLIC_KEY` | from `npx web-push generate-vapid-keys` (staff notifications) |
+   | `VAPID_PRIVATE_KEY` | the private key from the same command |
+   | `VAPID_SUBJECT` | `https://www.sandanehomes.com` (a contact for push services) |
+
+   Generate the VAPID pair **once** and never change it: new keys mean every phone turns notifications on again.
 
 3. Deploy.
 
@@ -100,7 +106,18 @@ Do this **before printing the QR codes**: printed codes point at one address for
    phone if guests should see a "Phone the caretaker" button.
 3. **QR codes → Print all**. Or image files: `npm run qr -- https://<your address>` writes
    `qr/room-1.png` … `qr/room-5.png`, SVGs, and `qr/print.html` (all rooms on A4).
-4. Keep `/staff` open on the caretaker's phone and tap **Turn on sound** once on that phone.
+4. On each staff phone, install the staff app and turn on notifications (below).
+
+### Staff phones: notifications even when the app is closed
+
+- **Android (Chrome):** open `https://<your address>/staff`, sign in, Chrome menu ⋮ → **Add to Home screen**
+  (or **Install app**). Open **Catarina** from the home screen → **Turn on** → Allow. A test notification
+  arrives straight away.
+- **iPhone (iOS 16.4 or newer):** open the address in **Safari**, sign in, Share → **Add to Home Screen**.
+  Open **Catarina** from the Home Screen (notifications only work from there on iPhone) → **Turn on** → Allow.
+- Check the phone isn't silencing it: Android battery saver / "Pause app activity if unused" off for Chrome;
+  iPhone Focus modes allow Catarina.
+- To stop a phone getting alerts, tap **Notifications on** on its board.
 
 ## Day to day
 

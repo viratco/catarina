@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronRight, CirclePause, Coffee, House, ListChecks, Phone } from "lucide-react";
+import { ChevronRight, CirclePause, Coffee, House, ListChecks, MessageCircle, Phone, Star } from "lucide-react";
 import type { GuestRoomData, RequestKind } from "@/lib/types";
 import { ActivityCard, buildActivity } from "./activity";
 import { BreakfastMenu } from "./breakfast";
@@ -74,26 +74,6 @@ export function GuestApp({ data, greeting }: { data: GuestRoomData; greeting: st
           </header>
 
           <main className="g-main lift">
-            {active.length ? (
-              <section className="g-section" aria-live="polite">
-                <div className="g-section-head">
-                  <h2>Happening now</h2>
-                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => go("activity")}>
-                    See all
-                  </button>
-                </div>
-                <div className="tracker">
-                  {active.slice(0, 3).map((entry) => (
-                    <ActivityCard
-                      key={entry.type === "request" ? entry.request.id : entry.order.id}
-                      entry={entry}
-                      showPrices={settings.show_prices}
-                    />
-                  ))}
-                </div>
-              </section>
-            ) : null}
-
             <WifiPass ssid={room.wifi_ssid} password={room.wifi_password} />
 
             {open ? (
@@ -163,6 +143,38 @@ export function GuestApp({ data, greeting }: { data: GuestRoomData; greeting: st
               </div>
             )}
 
+            {settings.booking_whatsapp ? (
+              <section className="comeback">
+                <p className="eyebrow">Your next stay</p>
+                <h2>Come back to {firstName}</h2>
+                <p>Message us on WhatsApp to book your next stay directly with us.</p>
+                {settings.book_direct_note ? <p className="perk">{settings.book_direct_note}</p> : null}
+                <a
+                  className="btn btn-lg comeback-btn"
+                  href={`https://wa.me/${settings.booking_whatsapp}?text=${encodeURIComponent(
+                    `Hi! I'm staying in ${room.name} at ${firstName} and would like to book again. Dates: `,
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <MessageCircle /> Book on WhatsApp
+                </a>
+              </section>
+            ) : null}
+
+            {settings.review_url ? (
+              <a className="promo" href={settings.review_url} target="_blank" rel="noopener noreferrer">
+                <span className="ic">
+                  <Star />
+                </span>
+                <span>
+                  <strong>Enjoying your stay?</strong>
+                  <span className="small muted">A short review helps other guests find us</span>
+                </span>
+                <ChevronRight />
+              </a>
+            ) : null}
+
             <footer className="g-foot stack" style={{ gap: 6 }}>
               {settings.staff_phone ? (
                 <a href={`tel:${settings.staff_phone}`} className="btn btn-soft btn-sm" style={{ justifySelf: "center" }}>
@@ -222,7 +234,7 @@ export function GuestApp({ data, greeting }: { data: GuestRoomData; greeting: st
                   />
                 ))}
                 <p className="tiny muted" style={{ textAlign: "center" }}>
-                  Updates automatically. Shows the last 18 hours.
+                  Shows the last 18 hours. Breakfast orders update automatically.
                 </p>
               </div>
             ) : (
@@ -231,7 +243,7 @@ export function GuestApp({ data, greeting }: { data: GuestRoomData; greeting: st
                   <ListChecks />
                 </div>
                 <h2>Nothing yet</h2>
-                <p>Your requests and breakfast orders will appear here, with live updates from our team.</p>
+                <p>Your requests and breakfast orders will appear here. Breakfast orders update live as the kitchen gets them ready.</p>
                 {open ? (
                   <div className="row" style={{ justifyContent: "center", marginTop: 6 }}>
                     <button type="button" className="btn" onClick={() => go("breakfast")}>
@@ -283,7 +295,6 @@ export function GuestApp({ data, greeting }: { data: GuestRoomData; greeting: st
         onClose={() => setService(null)}
         onSent={refresh}
         onError={showError}
-        onTrack={() => go("activity")}
       />
     </div>
   );
