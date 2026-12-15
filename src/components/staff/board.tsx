@@ -8,6 +8,7 @@ import { PushSetup } from "./push-setup";
 import { SERVICES } from "@/components/guest/service";
 import { formatPrice, formatTime } from "@/lib/format";
 import { deliverLabel, roomLabel, staffText, type Lang, type StaffText } from "@/lib/staff-i18n";
+import { guestNoteToHindi } from "@/lib/hindi-notes";
 import type { BreakfastOrder, OrderStatus, RequestStatus, ServiceRequest, StaffBoardData } from "@/lib/types";
 
 type Job =
@@ -33,9 +34,10 @@ function age(at: string, now: number, t: StaffText["job"]): { text: string; minu
   return { text: t.hourAgo(Math.floor(minutes / 60), minutes % 60), minutes };
 }
 
-/** The guest's words: in Hindi mode the translation first, with the original underneath. */
-function GuestNote({ text, hindi, lang }: { text: string; hindi?: string; lang: Lang }) {
-  if (lang === "hi" && hindi) {
+/** The guest's words: in Hindi mode the built-in Hindi first, with the original underneath. */
+function GuestNote({ text, lang }: { text: string; lang: Lang }) {
+  const hindi = lang === "hi" ? guestNoteToHindi(text) : "";
+  if (hindi) {
     return (
       <div className="job-note">
         <span lang="hi">“{hindi}”</span>
@@ -107,11 +109,11 @@ function JobCard({ job, roomName, now, tx, lang }: { job: Job; roomName: string;
               </li>
             ))}
           </ul>
-          {job.order.note ? <GuestNote text={job.order.note} hindi={job.order.note_hi} lang={lang} /> : null}
+          {job.order.note ? <GuestNote text={job.order.note} lang={lang} /> : null}
           {job.order.total !== null ? <div className="small muted">{t.total} {formatPrice(job.order.total)}</div> : null}
         </>
       ) : job.request.message ? (
-        <GuestNote text={job.request.message} hindi={job.request.message_hi} lang={lang} />
+        <GuestNote text={job.request.message} lang={lang} />
       ) : null}
 
       <div className="job-actions">
@@ -270,7 +272,7 @@ export function StaffBoard({
                       {job.type === "order"
                         ? t.breakfastLine(job.order.items.map((line) => `${line.qty}× ${line.name}`).join(", "))
                         : `${tx.requests[job.request.kind]}${
-                            job.request.message ? `: ${(lang === "hi" && job.request.message_hi) || job.request.message}` : ""
+                            job.request.message ? `: ${(lang === "hi" && guestNoteToHindi(job.request.message)) || job.request.message}` : ""
                           }`}
                     </td>
                     <td>

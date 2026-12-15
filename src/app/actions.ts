@@ -6,7 +6,7 @@ import { after } from "next/server";
 import { DbError, rpc } from "@/lib/db";
 import { REQUEST_LABELS } from "@/lib/format";
 import { asLang, deliverLabel, staffText } from "@/lib/staff-i18n";
-import { toHindi } from "@/lib/translate";
+import { guestNoteToHindi } from "@/lib/hindi-notes";
 import { notifyOne, notifyStaff, type PushMessage } from "@/lib/push";
 import { endStaffSession, pinMatches, requireStaff, startStaffSession } from "@/lib/session";
 import type { OrderStatus, RequestKind, RequestStatus, StaffBoardData } from "@/lib/types";
@@ -35,18 +35,6 @@ function roomNumber(value: unknown): number {
 // (it is still "new" on the board). Same tag, so the phone rings again instead of
 // stacking notifications. Runs after the guest's response; the room page allows
 // the function to live for up to 5 minutes (maxDuration).
-/** Hindi for what the guest typed: saved for the staff board, returned for the phone alert ("" if unavailable). */
-async function translateNote(type: "request" | "order", id: string, text: string): Promise<string> {
-  const hindi = await toHindi(text);
-  if (!hindi) return "";
-  try {
-    await rpc("staff_save_translation", { p_type: type, p_id: id, p_text: hindi });
-  } catch {
-    // The alert still carries the Hindi; only the board keeps showing the original words.
-  }
-  return hindi;
-}
-
 const REMIND_AFTER_MINUTES = [2, 4];
 
 async function remindWhileNew(type: "request" | "order", id: string, alert: PushMessage): Promise<void> {
@@ -96,9 +84,9 @@ export async function sendRequest(room: number, kind: RequestKind, message: stri
     body: note ? `${english} · “${note.slice(0, 140)}”` : english,
     tag: `request-${created?.id ?? `${room}-${kind}`}`,
   };
-  // Sent after the guest already has the answer, so translation or a slow push service never delays them.
+  // Sent after the guest already has the answer, so a slow push service never delays them.
   after(async () => {
-    const hindiNote = created?.id && note ? await translateNote("request", created.id, note) : "";
+    const hindiNote = guestNoteToHindi(note);
     const message = hindiNote ? { ...alert, body: `💬 ${hindiNote}\n${alert.body}` } : alert;
     await notifyStaff(message);
     if (created?.id) await remindWhileNew("request", created.id, message);
@@ -142,7 +130,7 @@ export async function placeOrder(
     };
     const guestNote = String(note ?? "").trim();
     after(async () => {
-      const hindiNote = result?.id && guestNote ? await translateNote("order", result.id, guestNote) : "";
+      const hindiNote = guestNoteToHindi(guestNote);
       const message = guestNote
         ? { ...alert, body: `${alert.body}\n💬 ${hindiNote || `“${guestNote.slice(0, 140)}”`}${hindiNote ? ` (“${guestNote.slice(0, 100)}”)` : ""}` }
         : alert;

@@ -141,12 +141,3 @@ src/lib/db.ts                         calls the Postgres functions (Supabase, or
 src/lib/session.ts                    staff PIN session
 scripts/                              QR files, setup.sql bundle, Supabase check
 ```
-
-## Hindi translation of guest notes
-
-When a guest types a note (a "Something else" request or a breakfast note), the server asks Claude for a
-simple Hindi translation, saves it, and puts it in the staff phone alert. Staff who switch the board to
-हिंदी see the Hindi with the guest's original words underneath.
-
-Set `ANTHROPIC_API_KEY` (a Claude API key from platform.claude.com) in Vercel to turn it on. Without it,
-or if Claude is slow or unavailable, staff simply see the guest's original words.
