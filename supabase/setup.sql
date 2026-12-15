@@ -98,6 +98,12 @@ create table if not exists public.push_subscriptions (
   created_at timestamptz not null default now()
 );
 
+-- Hindi translation of the guest's own words, for staff (filled in by the server just after sending).
+alter table public.service_requests add column if not exists message_hi text not null default ''
+  check (length(message_hi) <= 1000);
+alter table public.breakfast_orders add column if not exists note_hi text not null default ''
+  check (length(note_hi) <= 1000);
+
 create index if not exists service_requests_room_created on public.service_requests (room_number, created_at desc);
 create index if not exists service_requests_created on public.service_requests (created_at desc);
 create index if not exists breakfast_orders_room_created on public.breakfast_orders (room_number, created_at desc);
@@ -533,6 +539,26 @@ set search_path = public
 as $$
   select coalesce(jsonb_agg(jsonb_build_object('endpoint', endpoint, 'p256dh', p256dh, 'auth', auth)), '[]'::jsonb)
   from public.push_subscriptions;
+$$;
+
+-- Saves the Hindi translation of a guest's note on a request or breakfast order.
+create or replace function public.staff_save_translation(p_type text, p_id uuid, p_text text)
+returns jsonb
+language plpgsql
+set search_path = public
+as $$
+declare
+  v_text text := left(btrim(coalesce(p_text, '')), 1000);
+begin
+  if p_type = 'request' then
+    update public.service_requests set message_hi = v_text where id = p_id;
+  elsif p_type = 'order' then
+    update public.breakfast_orders set note_hi = v_text where id = p_id;
+  else
+    raise exception 'bad_request';
+  end if;
+  return jsonb_build_object('ok', true);
+end;
 $$;
 
 -- ---------------------------------------------------------------------------

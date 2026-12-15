@@ -33,6 +33,19 @@ function age(at: string, now: number, t: StaffText["job"]): { text: string; minu
   return { text: t.hourAgo(Math.floor(minutes / 60), minutes % 60), minutes };
 }
 
+/** The guest's words: in Hindi mode the translation first, with the original underneath. */
+function GuestNote({ text, hindi, lang }: { text: string; hindi?: string; lang: Lang }) {
+  if (lang === "hi" && hindi) {
+    return (
+      <div className="job-note">
+        <span lang="hi">“{hindi}”</span>
+        <small className="job-note-original">{text}</small>
+      </div>
+    );
+  }
+  return <div className="job-note">“{text}”</div>;
+}
+
 function chipClass(status: RequestStatus | OrderStatus): string {
   if (status === "new") return "chip chip-new";
   if (status === "in_progress" || status === "preparing") return "chip chip-progress";
@@ -94,11 +107,11 @@ function JobCard({ job, roomName, now, tx, lang }: { job: Job; roomName: string;
               </li>
             ))}
           </ul>
-          {job.order.note ? <div className="job-note">“{job.order.note}”</div> : null}
+          {job.order.note ? <GuestNote text={job.order.note} hindi={job.order.note_hi} lang={lang} /> : null}
           {job.order.total !== null ? <div className="small muted">{t.total} {formatPrice(job.order.total)}</div> : null}
         </>
       ) : job.request.message ? (
-        <div className="job-note">“{job.request.message}”</div>
+        <GuestNote text={job.request.message} hindi={job.request.message_hi} lang={lang} />
       ) : null}
 
       <div className="job-actions">
@@ -256,7 +269,9 @@ export function StaffBoard({
                     <td>
                       {job.type === "order"
                         ? t.breakfastLine(job.order.items.map((line) => `${line.qty}× ${line.name}`).join(", "))
-                        : `${tx.requests[job.request.kind]}${job.request.message ? `: ${job.request.message}` : ""}`}
+                        : `${tx.requests[job.request.kind]}${
+                            job.request.message ? `: ${(lang === "hi" && job.request.message_hi) || job.request.message}` : ""
+                          }`}
                     </td>
                     <td>
                       <span className={chipClass(job.status)}>

@@ -38,6 +38,8 @@ export type ServiceRequest = {
   room_number?: number;
   kind: RequestKind;
   message: string;
+  /** Hindi translation of the guest's message, for staff; empty until translated. */
+  message_hi?: string;
   status: RequestStatus;
   created_at: string;
 };
@@ -50,6 +52,8 @@ export type BreakfastOrder = {
   items: OrderLine[];
   total: number | null;
   note?: string;
+  /** Hindi translation of the guest's note, for staff; empty until translated. */
+  note_hi?: string;
   deliver_at: string;
   status: OrderStatus;
   created_at: string;
