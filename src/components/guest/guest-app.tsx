@@ -92,6 +92,7 @@ export function GuestApp({ data, greeting }: { data: GuestRoomData; greeting: st
                     </span>
                     <ChevronRight className="go" />
                   </button>
+                  {settings.staff_phone ? <HelpDeskCard phone={settings.staff_phone} /> : null}
                   <div className="tiles">
                     {TILES.map((kind) => {
                       const option = SERVICES[kind];
@@ -138,10 +139,11 @@ export function GuestApp({ data, greeting }: { data: GuestRoomData; greeting: st
                 <CirclePause />
                 <div>
                   <strong>Requests are paused for this room</strong>
-                  <p className="small">Please speak to the caretaker if you need anything.</p>
+                  <p className="small">Please call the help desk if you need anything.</p>
                 </div>
               </div>
             )}
+            {!open && settings.staff_phone ? <HelpDeskCard phone={settings.staff_phone} /> : null}
 
             {settings.booking_whatsapp ? (
               <section className="comeback">
@@ -176,11 +178,6 @@ export function GuestApp({ data, greeting }: { data: GuestRoomData; greeting: st
             ) : null}
 
             <footer className="g-foot stack" style={{ gap: 6 }}>
-              {settings.staff_phone ? (
-                <a href={`tel:${settings.staff_phone}`} className="btn btn-soft btn-sm" style={{ justifySelf: "center" }}>
-                  <Phone /> Phone the caretaker
-                </a>
-              ) : null}
               <span>{settings.property_name} · Sushant Lok 3, Gurugram</span>
             </footer>
           </main>
@@ -209,7 +206,7 @@ export function GuestApp({ data, greeting }: { data: GuestRoomData; greeting: st
                 <CirclePause />
                 <div>
                   <strong>Breakfast orders are paused for this room</strong>
-                  <p className="small">Please speak to the caretaker.</p>
+                  <p className="small">Please call the help desk.</p>
                 </div>
               </div>
             )}
@@ -297,5 +294,26 @@ export function GuestApp({ data, greeting }: { data: GuestRoomData; greeting: st
         onError={showError}
       />
     </div>
+  );
+}
+
+// "+919812345678" -> "+91 98123 45678"; anything else is shown as typed.
+function prettyPhone(phone: string): string {
+  const m = phone.match(/^\+91(\d{5})(\d{5})$/);
+  return m ? `+91 ${m[1]} ${m[2]}` : phone;
+}
+
+function HelpDeskCard({ phone }: { phone: string }) {
+  return (
+    <a className="desk-card" href={`tel:${phone}`}>
+      <span className="desk-ic">
+        <Phone />
+      </span>
+      <span className="grow">
+        <strong>Call the help desk</strong>
+        <span>{prettyPhone(phone)}</span>
+      </span>
+      <span className="desk-go">Call</span>
+    </a>
   );
 }

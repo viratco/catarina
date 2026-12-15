@@ -139,7 +139,7 @@ export default async function SetupPage({ searchParams }: Props) {
                 <input className="input" name="property_name" defaultValue={settings.property_name} maxLength={80} />
               </label>
               <label className="field">
-                <span>Caretaker phone (optional)</span>
+                <span>Help desk phone</span>
                 <input className="input" name="staff_phone" type="tel" defaultValue={settings.staff_phone} placeholder="+91 98…" />
               </label>
               <label className="field">
@@ -147,7 +147,7 @@ export default async function SetupPage({ searchParams }: Props) {
                 <input className="input" name="breakfast_hours" defaultValue={settings.breakfast_hours} maxLength={60} placeholder="8:00 am to 11:00 am" />
               </label>
             </div>
-            <p className="tiny muted">With a phone number, guests also see a &ldquo;Phone the caretaker&rdquo; button.</p>
+            <p className="tiny muted">With a number here, every room page shows a &ldquo;Call the help desk&rdquo; button that rings it directly. Leave it empty to hide the button.</p>
             <label className="switch">
               <input type="checkbox" name="show_prices" defaultChecked={settings.show_prices} /> Show breakfast prices to guests
             </label>

@@ -232,6 +232,20 @@ button { cursor: pointer; }
 .call-card strong { font-family: var(--display); font-weight: 500; font-size: 1.28rem; display: block; line-height: 1.15; }
 .call-card span { opacity: 0.85; font-size: 0.88rem; }
 .call-card .go { margin-left: auto; opacity: 0.8; width: 22px; height: 22px; flex: none; }
+/* Call the help desk (tel: link) */
+.desk-card {
+  display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: var(--r-lg); text-decoration: none;
+  background: var(--paper); border: 1px solid var(--line); box-shadow: var(--shadow-sm); color: var(--ink);
+  transition: transform 0.15s var(--ease);
+}
+.desk-card:active { transform: scale(0.985); }
+.desk-ic { width: 46px; height: 46px; border-radius: 15px; background: var(--forest); color: var(--gold); display: grid; place-items: center; flex: none; }
+.desk-ic svg { width: 22px; height: 22px; }
+.desk-card strong { display: block; font-size: 1.02rem; }
+.desk-card .grow > span { font-size: 0.88rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.desk-go {
+  flex: none; padding: 8px 16px; border-radius: 999px; background: var(--ok); color: #fff; font-weight: 700; font-size: 0.88rem;
+}
 .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .tile {
   appearance: none; border: 1px solid var(--line); background: var(--paper); border-radius: var(--r-md); padding: 14px;

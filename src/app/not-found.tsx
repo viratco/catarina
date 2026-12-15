@@ -8,7 +8,7 @@ export default function NotFound() {
           <QrCode />
         </div>
         <h1 style={{ fontSize: "1.8rem" }}>We couldn&apos;t find that room</h1>
-        <p className="muted">Please scan the QR code in your room again, or ask the caretaker for help.</p>
+        <p className="muted">Please scan the QR code in your room again, or call the help desk.</p>
       </div>
     </main>
   );

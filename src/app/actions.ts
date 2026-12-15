@@ -16,12 +16,12 @@ function guestError(error: unknown): ActionResult {
   if (code === "unknown" || code === "not_configured") console.error(error);
   const messages: Record<string, string> = {
     not_found: "This room was not found. Please scan the QR code in your room again.",
-    room_closed: "Requests are paused for this room. Please call the caretaker.",
+    room_closed: "Requests are paused for this room. Please call the help desk.",
     too_many: "You've sent several requests in the last few minutes. Staff will be with you shortly.",
     bad_request: "Please add a short note so we know what you need.",
     bad_items: "Some items are no longer available. Please refresh the menu and try again.",
   };
-  return { ok: false, error: messages[code] ?? "Something went wrong. Please try again, or call the caretaker." };
+  return { ok: false, error: messages[code] ?? "Something went wrong. Please try again, or call the help desk." };
 }
 
 function roomNumber(value: unknown): number {
