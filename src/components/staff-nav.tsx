@@ -1,14 +1,16 @@
 import Link from "next/link";
 import { LayoutGrid, LogOut, QrCode, Settings } from "lucide-react";
 import { logout } from "@/app/actions";
+import { staffText, type Lang } from "@/lib/staff-i18n";
+import { LangSwitch } from "./staff/lang-switch";
 
-const LINKS = [
-  { href: "/staff", label: "Board", icon: LayoutGrid },
-  { href: "/staff/setup", label: "Setup", icon: Settings },
-  { href: "/staff/qr", label: "QR codes", icon: QrCode },
-];
-
-export function StaffNav({ active }: { active: string }) {
+export function StaffNav({ active, lang = "en" }: { active: string; lang?: Lang }) {
+  const t = staffText(lang).nav;
+  const LINKS = [
+    { href: "/staff", label: t.board, icon: LayoutGrid },
+    { href: "/staff/setup", label: t.setup, icon: Settings },
+    { href: "/staff/qr", label: t.qr, icon: QrCode },
+  ];
   return (
     <header className="s-top no-print">
       <div className="inner">
@@ -17,10 +19,11 @@ export function StaffNav({ active }: { active: string }) {
           <span>
             <span className="s-title">Catarina</span>
             <span className="tiny" style={{ display: "block", opacity: 0.7 }}>
-              Staff
+              {t.staff}
             </span>
           </span>
         </div>
+        <LangSwitch lang={lang} />
         <nav className="s-nav" aria-label="Staff">
           {LINKS.map((link) => (
             <Link key={link.href} href={link.href} className={active === link.href ? "on" : ""} aria-current={active === link.href ? "page" : undefined}>
@@ -29,9 +32,9 @@ export function StaffNav({ active }: { active: string }) {
             </Link>
           ))}
           <form action={logout}>
-            <button aria-label="Sign out">
+            <button aria-label={t.signOut}>
               <LogOut />
-              <span className="label">Sign out</span>
+              <span className="label">{t.signOut}</span>
             </button>
           </form>
         </nav>

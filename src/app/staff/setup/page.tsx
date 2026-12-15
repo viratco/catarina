@@ -5,6 +5,7 @@ import { MenuAdmin } from "@/components/staff/menu-admin";
 import { StaffNav } from "@/components/staff-nav";
 import { rpc } from "@/lib/db";
 import { requireStaff } from "@/lib/session";
+import { staffLang } from "@/lib/staff-lang";
 import type { StaffSetupData } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -37,7 +38,7 @@ export default async function SetupPage({ searchParams }: Props) {
 
   return (
     <div className="s-shell">
-      <StaffNav active="/staff/setup" />
+      <StaffNav active="/staff/setup" lang={await staffLang()} />
       <div className="s-body">
         <div>
           <h1 style={{ fontSize: "1.9rem" }}>Setup</h1>

@@ -6,7 +6,7 @@ import { login } from "@/app/actions";
 
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
 
-export function LoginForm() {
+export function LoginForm({ wrongText }: { wrongText: string }) {
   const [state, action, pending] = useActionState(login, undefined);
   const [pin, setPin] = useState("");
   const [shake, setShake] = useState(false);
@@ -45,7 +45,7 @@ export function LoginForm() {
         ))}
       </div>
       <p className="small" style={{ textAlign: "center", color: "var(--danger)", minHeight: 20, fontWeight: 600 }} role="alert">
-        {state?.error ? "Wrong PIN, try again" : ""}
+        {state?.error ? wrongText : ""}
       </p>
       <div className="keypad">
         {KEYS.map((digit) => (

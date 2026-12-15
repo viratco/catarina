@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { BellOff, BellRing, Share, SquarePlus } from "lucide-react";
 import { removePushSubscription, savePushSubscription } from "@/app/actions";
+import { staffText, type Lang } from "@/lib/staff-i18n";
 
 type State = "loading" | "no-key" | "ios-install" | "unsupported" | "denied" | "off" | "on" | "working";
 
@@ -28,7 +29,8 @@ const isStandalone = () =>
  * Lets each staff phone turn on push notifications, which arrive even when the
  * app is closed. iPhones need the app added to the Home Screen first (iOS 16.4+).
  */
-export function PushSetup({ vapidKey }: { vapidKey: string }) {
+export function PushSetup({ vapidKey, lang = "en" }: { vapidKey: string; lang?: Lang }) {
+  const t = staffText(lang).push;
   const [state, setState] = useState<State>("loading");
   const [error, setError] = useState("");
 
@@ -68,18 +70,18 @@ export function PushSetup({ vapidKey }: { vapidKey: string }) {
       let sub = await reg.pushManager.getSubscription();
       if (sub) await sub.unsubscribe(); // a subscription made with an older key would never receive anything
       sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(vapidKey) });
-      const result = await savePushSubscription(sub.toJSON(), deviceLabel());
-      if (!result.ok) setError("Turned on, but the test notification didn't arrive. Check the phone's notification settings.");
+      const result = await savePushSubscription(sub.toJSON(), deviceLabel(), true, lang);
+      if (!result.ok) setError(t.noTest);
       setState("on");
     } catch (e) {
       console.error(e);
-      setError("Couldn't turn on notifications on this phone. Please try again.");
+      setError(t.failed);
       setState("off");
     }
   }
 
   async function turnOff() {
-    if (!confirm("Stop notifications on this phone?")) return;
+    if (!confirm(t.stopConfirm)) return;
     setState("working");
     const reg = await navigator.serviceWorker.getRegistration();
     const sub = await reg?.pushManager.getSubscription();
@@ -94,8 +96,8 @@ export function PushSetup({ vapidKey }: { vapidKey: string }) {
 
   if (state === "on") {
     return (
-      <button type="button" className="btn btn-sm no-print" onClick={turnOff} title="Notifications are on for this phone">
-        <BellRing /> Notifications on
+      <button type="button" className="btn btn-sm no-print" onClick={turnOff} title={t.onHint}>
+        <BellRing /> {t.on}
       </button>
     );
   }
@@ -106,28 +108,27 @@ export function PushSetup({ vapidKey }: { vapidKey: string }) {
       <div className="grow stack" style={{ gap: 4 }}>
         {state === "ios-install" ? (
           <>
-            <strong>Get alerts on this iPhone</strong>
+            <strong>{t.iosTitle}</strong>
             <p className="small">
-              Tap <Share className="inline-ic" /> Share, then <SquarePlus className="inline-ic" /> Add to Home Screen. Open
-              Catarina from the Home Screen and turn on notifications here.
+              <Share className="inline-ic" /> <SquarePlus className="inline-ic" /> {t.iosText}
             </p>
           </>
         ) : state === "denied" ? (
           <>
-            <strong>Notifications are blocked</strong>
-            <p className="small">Allow notifications for this app in the phone&rsquo;s settings, then reopen this page.</p>
+            <strong>{t.blockedTitle}</strong>
+            <p className="small">{t.blockedText}</p>
           </>
         ) : (
           <>
-            <strong>Get an alert for every request</strong>
-            <p className="small">New requests and breakfast orders arrive on this phone even when the app is closed.</p>
+            <strong>{t.title}</strong>
+            <p className="small">{t.text}</p>
             {error ? <p className="small" style={{ color: "var(--danger)" }}>{error}</p> : null}
           </>
         )}
       </div>
       {state === "off" || state === "working" ? (
         <button type="button" className="btn btn-primary btn-sm" onClick={turnOn} disabled={state === "working"}>
-          {state === "working" ? "Turning on…" : "Turn on"}
+          {state === "working" ? t.turningOn : t.turnOn}
         </button>
       ) : null}
     </div>

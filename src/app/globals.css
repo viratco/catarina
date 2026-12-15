@@ -558,3 +558,15 @@ details.panel > summary svg { width: 18px; height: 18px; transition: transform 0
 .push-ic svg { width: 22px; height: 22px; }
 .inline-ic { width: 15px; height: 15px; vertical-align: -2px; }
 @media (max-width: 480px) { .push-card { flex-wrap: wrap; } .push-card .btn { width: 100%; } }
+
+/* हिंदी / English switch (staff) */
+.lang-switch {
+  appearance: none; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 999px;
+  border: 1px solid rgba(244, 239, 228, 0.28); background: rgba(244, 239, 228, 0.1); color: var(--forest-ink);
+  font-weight: 700; font-size: 0.86rem; cursor: pointer; flex: none; margin-left: auto; margin-right: 8px;
+}
+.lang-switch svg { width: 16px; height: 16px; }
+.lang-switch:disabled { opacity: 0.6; }
+.lang-switch.on-light { justify-self: end; margin: 0; border-color: var(--line-strong); background: var(--paper); color: var(--ink-2); }
+.lang-switch + .s-nav { margin-left: 0; }
+@media (max-width: 560px) { .s-top .lang-switch { margin-right: 0; } }

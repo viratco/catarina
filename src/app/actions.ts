@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { DbError, rpc } from "@/lib/db";
 import { REQUEST_LABELS } from "@/lib/format";
+import { asLang, deliverLabel, staffText } from "@/lib/staff-i18n";
 import { notifyOne, notifyStaff, type PushMessage } from "@/lib/push";
 import { endStaffSession, pinMatches, requireStaff, startStaffSession } from "@/lib/session";
 import type { OrderStatus, RequestKind, RequestStatus, StaffBoardData } from "@/lib/types";
@@ -49,8 +50,8 @@ async function remindWhileNew(type: "request" | "order", id: string, alert: Push
     }
     await notifyStaff({
       ...alert,
-      title: `⏰ Still waiting ${minutes} min · ${alert.title.replace(/^\S+ /, "")}`,
-      body: `Nobody has picked this up yet. ${alert.body}`,
+      title: `⏰ ${minutes} मिनट से इंतज़ार · ${alert.title.replace(/^\S+ /, "")}`,
+      body: `Still waiting ${minutes} min, nobody has picked this up. ${alert.body}`,
     });
   }
 }
@@ -74,9 +75,12 @@ export async function sendRequest(room: number, kind: RequestKind, message: stri
     return guestError(error);
   }
   const note = String(message ?? "").trim();
+  // Hindi on top, English underneath, so every staff phone can read it.
+  const hindi = staffText("hi");
+  const english = kind === "call_staff" ? `Room ${room} is calling staff` : `Room ${room}: ${REQUEST_LABELS[kind]}`;
   const alert = {
-    title: kind === "call_staff" ? `🔔 Room ${room} is calling staff` : `🔔 Room ${room}: ${REQUEST_LABELS[kind]}`,
-    body: note ? `“${note.slice(0, 140)}”` : "Tap to open the board.",
+    title: `🔔 कमरा ${room} · ${kind === "call_staff" ? "मेहमान स्टाफ़ को बुला रहे हैं" : hindi.requests[kind]}`,
+    body: note ? `${english} · “${note.slice(0, 140)}”` : english,
     tag: `request-${created?.id ?? `${room}-${kind}`}`,
   };
   // Sent after the guest already has the answer, so a slow push service never delays them.
@@ -111,8 +115,9 @@ export async function placeOrder(
       p_deliver_at: String(deliverAt ?? "").slice(0, 40),
     });
     const alert = {
-      title: `🍳 Room ${room}: breakfast order`,
+      title: `🍳 कमरा ${room} · नाश्ते का ऑर्डर${result?.deliver_at ? ` · ${deliverLabel(result.deliver_at, "hi")}` : ""}`,
       body: [
+        `Room ${room}: breakfast`,
         (result?.items ?? []).map((line) => `${line.qty}× ${line.name}`).join(", "),
         result?.deliver_at ? `Bring: ${result.deliver_at}` : "",
       ]
@@ -281,17 +286,19 @@ function cleanSubscription(input: PushSubscriptionInput) {
 }
 
 /** Saves this phone's subscription and, unless test is false, sends it a test notification. */
-export async function savePushSubscription(input: PushSubscriptionInput, label: string, test = true): Promise<{ ok: boolean }> {
+export async function savePushSubscription(
+  input: PushSubscriptionInput,
+  label: string,
+  test = true,
+  lang?: string,
+): Promise<{ ok: boolean }> {
   await requireStaff();
   const sub = cleanSubscription(input);
   if (!sub) return { ok: false };
   await rpc("staff_push_save", { p_endpoint: sub.endpoint, p_p256dh: sub.p256dh, p_auth: sub.auth, p_label: String(label ?? "").slice(0, 120) });
   if (!test) return { ok: true };
-  const sent = await notifyOne(sub, {
-    title: "Notifications are on",
-    body: "This phone will now get every new request and breakfast order, even when the app is closed.",
-    tag: "catarina-test",
-  });
+  const t = staffText(asLang(lang)).push;
+  const sent = await notifyOne(sub, { title: t.testTitle, body: t.testBody, tag: "catarina-test" });
   return { ok: sent };
 }
 

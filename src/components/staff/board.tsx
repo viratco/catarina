@@ -6,7 +6,8 @@ import { setOrderStatus, setRequestStatus } from "@/app/actions";
 import { NewAlert } from "@/components/new-alert";
 import { PushSetup } from "./push-setup";
 import { SERVICES } from "@/components/guest/service";
-import { ORDER_STATUS_LABELS, REQUEST_LABELS, REQUEST_STATUS_LABELS, formatPrice, formatTime } from "@/lib/format";
+import { formatPrice, formatTime } from "@/lib/format";
+import { deliverLabel, roomLabel, staffText, type Lang, type StaffText } from "@/lib/staff-i18n";
 import type { BreakfastOrder, OrderStatus, RequestStatus, ServiceRequest, StaffBoardData } from "@/lib/types";
 
 type Job =
@@ -25,11 +26,11 @@ function useNow(intervalMs = 20000): number {
   return now;
 }
 
-function age(at: string, now: number): { text: string; minutes: number } {
+function age(at: string, now: number, t: StaffText["job"]): { text: string; minutes: number } {
   const minutes = Math.max(0, Math.floor((now - new Date(at).getTime()) / 60000));
-  if (minutes < 1) return { text: "just now", minutes };
-  if (minutes < 60) return { text: `${minutes} min ago`, minutes };
-  return { text: `${Math.floor(minutes / 60)} h ${minutes % 60} min ago`, minutes };
+  if (minutes < 1) return { text: t.justNow, minutes };
+  if (minutes < 60) return { text: t.minAgo(minutes), minutes };
+  return { text: t.hourAgo(Math.floor(minutes / 60), minutes % 60), minutes };
 }
 
 function chipClass(status: RequestStatus | OrderStatus): string {
@@ -39,9 +40,10 @@ function chipClass(status: RequestStatus | OrderStatus): string {
   return "chip chip-done";
 }
 
-function JobCard({ job, roomName, now }: { job: Job; roomName: string; now: number }) {
+function JobCard({ job, roomName, now, tx, lang }: { job: Job; roomName: string; now: number; tx: StaffText; lang: Lang }) {
   const [pending, startTransition] = useTransition();
-  const { text, minutes } = age(job.at, now);
+  const t = tx.job;
+  const { text, minutes } = age(job.at, now, t);
   const late = job.status === "new" ? minutes >= LATE_NEW_MIN : minutes >= LATE_STARTED_MIN;
 
   function move(status: RequestStatus | OrderStatus) {
@@ -52,18 +54,18 @@ function JobCard({ job, roomName, now }: { job: Job; roomName: string; now: numb
   }
 
   function cancel() {
-    if (window.confirm(`Cancel this ${job.type === "order" ? "breakfast order" : "request"} for ${roomName}?`)) move("cancelled");
+    if (window.confirm(t.confirmCancel(job.type, roomName))) move("cancelled");
   }
 
   const Icon = job.type === "order" ? Coffee : (SERVICES[job.request.kind]?.icon ?? CircleCheck);
-  const title = job.type === "order" ? "Breakfast" : job.request.kind === "call_staff" ? "Guest is calling staff" : REQUEST_LABELS[job.request.kind];
-  const label = job.type === "order" ? ORDER_STATUS_LABELS[job.status] : REQUEST_STATUS_LABELS[job.status];
+  const title = job.type === "order" ? t.breakfast : job.request.kind === "call_staff" ? t.callingStaff : tx.requests[job.request.kind];
+  const label = job.type === "order" ? tx.orderStatus[job.status] : tx.requestStatus[job.status];
 
   return (
     <article className={`job ${job.status === "new" ? "is-new" : ""} ${late ? "is-late" : ""}`} aria-busy={pending}>
       <div className="job-head">
         <div className="room-badge" aria-label={roomName}>
-          <small>Room</small>
+          <small>{t.room}</small>
           <b>{job.room}</b>
         </div>
         <div className="grow">
@@ -73,7 +75,7 @@ function JobCard({ job, roomName, now }: { job: Job; roomName: string; now: numb
           </div>
           <div className={`job-age ${late ? "late" : ""}`} suppressHydrationWarning>
             {formatTime(job.at)} · {text}
-            {late ? " · waiting" : ""}
+            {late ? ` · ${t.waiting}` : ""}
           </div>
         </div>
         <span className={chipClass(job.status)}>{label}</span>
@@ -82,7 +84,7 @@ function JobCard({ job, roomName, now }: { job: Job; roomName: string; now: numb
       {job.type === "order" ? (
         <>
           <div className="job-when">
-            <Clock /> Bring: {job.order.deliver_at}
+            <Clock /> {t.bring}: {deliverLabel(job.order.deliver_at, lang)}
           </div>
           <ul className="job-items">
             {job.order.items.map((line) => (
@@ -93,7 +95,7 @@ function JobCard({ job, roomName, now }: { job: Job; roomName: string; now: numb
             ))}
           </ul>
           {job.order.note ? <div className="job-note">“{job.order.note}”</div> : null}
-          {job.order.total !== null ? <div className="small muted">Total {formatPrice(job.order.total)}</div> : null}
+          {job.order.total !== null ? <div className="small muted">{t.total} {formatPrice(job.order.total)}</div> : null}
         </>
       ) : job.request.message ? (
         <div className="job-note">“{job.request.message}”</div>
@@ -103,23 +105,23 @@ function JobCard({ job, roomName, now }: { job: Job; roomName: string; now: numb
         {job.type === "request" ? (
           job.status === "new" ? (
             <button className="btn btn-primary main" onClick={() => move("in_progress")} disabled={pending}>
-              On my way
+              {t.onMyWay}
             </button>
           ) : (
             <button className="btn btn-ok main" onClick={() => move("done")} disabled={pending}>
-              Mark done
+              {t.markDone}
             </button>
           )
         ) : job.status === "new" ? (
           <button className="btn btn-primary main" onClick={() => move("preparing")} disabled={pending}>
-            Start preparing
+            {t.startPreparing}
           </button>
         ) : (
           <button className="btn btn-ok main" onClick={() => move("delivered")} disabled={pending}>
-            Mark delivered
+            {t.markDelivered}
           </button>
         )}
-        <button className="icon-btn" style={{ width: 46, height: 46 }} onClick={cancel} disabled={pending} aria-label="Cancel" title="Cancel">
+        <button className="icon-btn" style={{ width: 46, height: 46 }} onClick={cancel} disabled={pending} aria-label={t.cancel} title={t.cancel}>
           <X />
         </button>
       </div>
@@ -127,11 +129,23 @@ function JobCard({ job, roomName, now }: { job: Job; roomName: string; now: numb
   );
 }
 
-export function StaffBoard({ data, renderedAt, vapidKey }: { data: StaffBoardData; renderedAt: string; vapidKey: string }) {
+export function StaffBoard({
+  data,
+  renderedAt,
+  vapidKey,
+  lang = "en",
+}: {
+  data: StaffBoardData;
+  renderedAt: string;
+  vapidKey: string;
+  lang?: Lang;
+}) {
   const now = useNow();
+  const tx = staffText(lang);
+  const t = tx.board;
   const [filter, setFilter] = useState<number | "all">("all");
   const { rooms, requests, orders } = data;
-  const roomName = (number: number) => rooms.find((room) => room.number === number)?.name ?? `Room ${number}`;
+  const roomName = (number: number) => roomLabel(rooms.find((room) => room.number === number)?.name ?? `Room ${number}`, lang);
 
   const jobs: Job[] = [
     ...requests.map((request) => ({ type: "request" as const, id: request.id, room: request.room_number ?? 0, at: request.created_at, status: request.status, request })),
@@ -151,36 +165,36 @@ export function StaffBoard({ data, renderedAt, vapidKey }: { data: StaffBoardDat
     <div className="s-body">
       <div className="spread" style={{ flexWrap: "wrap" }}>
         <div>
-          <h1 style={{ fontSize: "1.9rem" }}>Today</h1>
+          <h1 style={{ fontSize: "1.9rem" }}>{t.today}</h1>
           <span className="live" suppressHydrationWarning>
-            <span className="pulse-dot" /> Live · updated {formatTime(renderedAt)}
+            <span className="pulse-dot" /> {t.updated(formatTime(renderedAt))}
           </span>
         </div>
         <div className="row" style={{ gap: 8 }}>
-          <NewAlert newIds={newIds} />
+          <NewAlert newIds={newIds} text={tx.sound} titleTemplate={t.title} />
         </div>
       </div>
 
-      <PushSetup vapidKey={vapidKey} />
+      <PushSetup vapidKey={vapidKey} lang={lang} />
 
       <div className="stats">
         <div className={`stat ${newIds.length ? "hot" : ""}`}>
-          <span className="small muted">New</span>
+          <span className="small muted">{t.statNew}</span>
           <span className="n">{newIds.length}</span>
         </div>
         <div className="stat">
-          <span className="small muted">In progress</span>
+          <span className="small muted">{t.statProgress}</span>
           <span className="n">{started}</span>
         </div>
         <div className="stat">
-          <span className="small muted">Done in 24 h</span>
+          <span className="small muted">{t.statDone}</span>
           <span className="n">{doneToday}</span>
         </div>
       </div>
 
       <div className="filters" role="tablist" aria-label="Filter by room">
         <button role="tab" aria-selected={filter === "all"} className={`filter ${filter === "all" ? "on" : ""}`} onClick={() => setFilter("all")}>
-          All rooms {open.length ? <span className="n">{open.length}</span> : null}
+          {t.allRooms} {open.length ? <span className="n">{open.length}</span> : null}
         </button>
         {rooms.map((room) => {
           const count = open.filter((job) => job.room === room.number).length;
@@ -191,9 +205,9 @@ export function StaffBoard({ data, renderedAt, vapidKey }: { data: StaffBoardDat
               aria-selected={filter === room.number}
               className={`filter ${filter === room.number ? "on" : ""} ${room.accepting_requests ? "" : "paused-room"}`}
               onClick={() => setFilter(room.number)}
-              title={room.accepting_requests ? undefined : "Requests paused"}
+              title={room.accepting_requests ? undefined : t.roomPaused}
             >
-              {room.name}
+              {roomLabel(room.name, lang)}
               {count ? <span className="n">{count}</span> : null}
             </button>
           );
@@ -203,7 +217,7 @@ export function StaffBoard({ data, renderedAt, vapidKey }: { data: StaffBoardDat
       {shown.length ? (
         <div className="queue">
           {shown.map((job) => (
-            <JobCard key={job.id} job={job} roomName={roomName(job.room)} now={now} />
+            <JobCard key={job.id} job={job} roomName={roomName(job.room)} now={now} tx={tx} lang={lang} />
           ))}
         </div>
       ) : (
@@ -211,17 +225,16 @@ export function StaffBoard({ data, renderedAt, vapidKey }: { data: StaffBoardDat
           <div className="ic">
             <CircleCheck />
           </div>
-          <h2>All caught up</h2>
+          <h2>{t.calmTitle}</h2>
           <p className="muted">
-            {filter === "all" ? "No open requests or breakfast orders." : `Nothing open for ${roomName(filter)}.`} New ones appear here
-            automatically.
+            {filter === "all" ? t.calmAll : t.calmRoom(roomName(filter))} {t.calmMore}
           </p>
         </div>
       )}
 
       <details className="card panel">
         <summary>
-          <span>Finished in the last 24 hours ({finished.length})</span>
+          <span>{t.finished(finished.length)}</span>
           <ChevronDown />
         </summary>
         <div className="table-wrap">
@@ -229,10 +242,10 @@ export function StaffBoard({ data, renderedAt, vapidKey }: { data: StaffBoardDat
             <table className="history">
               <thead>
                 <tr>
-                  <th>Time</th>
-                  <th>Room</th>
-                  <th>What</th>
-                  <th>Status</th>
+                  <th>{t.colTime}</th>
+                  <th>{t.colRoom}</th>
+                  <th>{t.colWhat}</th>
+                  <th>{t.colStatus}</th>
                 </tr>
               </thead>
               <tbody>
@@ -242,12 +255,12 @@ export function StaffBoard({ data, renderedAt, vapidKey }: { data: StaffBoardDat
                     <td>{roomName(job.room)}</td>
                     <td>
                       {job.type === "order"
-                        ? `Breakfast: ${job.order.items.map((line) => `${line.qty}× ${line.name}`).join(", ")}`
-                        : `${REQUEST_LABELS[job.request.kind]}${job.request.message ? `: ${job.request.message}` : ""}`}
+                        ? t.breakfastLine(job.order.items.map((line) => `${line.qty}× ${line.name}`).join(", "))
+                        : `${tx.requests[job.request.kind]}${job.request.message ? `: ${job.request.message}` : ""}`}
                     </td>
                     <td>
                       <span className={chipClass(job.status)}>
-                        {job.type === "order" ? ORDER_STATUS_LABELS[job.status] : REQUEST_STATUS_LABELS[job.status]}
+                        {job.type === "order" ? tx.orderStatus[job.status] : tx.requestStatus[job.status]}
                       </span>
                     </td>
                   </tr>
@@ -256,7 +269,7 @@ export function StaffBoard({ data, renderedAt, vapidKey }: { data: StaffBoardDat
             </table>
           ) : (
             <p className="small muted" style={{ paddingBottom: 8 }}>
-              Nothing yet.
+              {t.nothingYet}
             </p>
           )}
         </div>

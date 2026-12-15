@@ -9,7 +9,15 @@ import { Volume2, VolumeX } from "lucide-react";
  * still new. Browsers only allow sound after a tap, so
  * staff turn it on once per device; the choice is remembered.
  */
-export function NewAlert({ newIds }: { newIds: string[] }) {
+export function NewAlert({
+  newIds,
+  text = { on: "Sound on", off: "Turn on sound" },
+  titleTemplate = "(n) New · Catarina staff",
+}: {
+  newIds: string[];
+  text?: { on: string; off: string };
+  titleTemplate?: string;
+}) {
   const seen = useRef<Set<string> | null>(null);
   const audio = useRef<AudioContext | null>(null);
   const [soundOn, setSoundOn] = useState(false);
@@ -43,11 +51,11 @@ export function NewAlert({ newIds }: { newIds: string[] }) {
     const fresh = newIds.filter((id) => !seen.current?.has(id));
     const first = seen.current === null;
     seen.current = new Set([...(seen.current ?? []), ...newIds]);
-    document.title = newIds.length ? `(${newIds.length}) New · Catarina staff` : "Catarina staff";
+    document.title = newIds.length ? titleTemplate.replace("(n)", `(${newIds.length})`) : "Catarina staff";
     if (first || fresh.length === 0) return;
     navigator.vibrate?.([600, 200, 600, 200, 600]);
     if (soundOn) ring();
-  }, [newIds, soundOn, ring]);
+  }, [newIds, soundOn, ring, titleTemplate]);
 
   // While anything is still waiting, ring again every 20 seconds until someone taps it.
   const waiting = newIds.length > 0;
@@ -75,7 +83,7 @@ export function NewAlert({ newIds }: { newIds: string[] }) {
       }}
     >
       {soundOn ? <Volume2 /> : <VolumeX />}
-      {soundOn ? "Sound on" : "Turn on sound"}
+      {soundOn ? text.on : text.off}
     </button>
   );
 }

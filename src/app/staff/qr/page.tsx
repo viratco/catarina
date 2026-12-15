@@ -5,6 +5,7 @@ import { StaffNav } from "@/components/staff-nav";
 import { rpc } from "@/lib/db";
 import { qrSvg, roomUrl } from "@/lib/qr";
 import { requireStaff } from "@/lib/session";
+import { staffLang } from "@/lib/staff-lang";
 import type { StaffSetupData } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -32,7 +33,7 @@ export default async function QrPage() {
 
   return (
     <div className="s-shell">
-      <StaffNav active="/staff/qr" />
+      <StaffNav active="/staff/qr" lang={await staffLang()} />
       <div className="s-body">
         <div className="spread no-print" style={{ flexWrap: "wrap" }}>
           <div>
