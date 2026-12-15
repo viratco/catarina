@@ -5,9 +5,9 @@ import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { DbError, rpc } from "@/lib/db";
 import { REQUEST_LABELS } from "@/lib/format";
-import { notifyOne, notifyStaff } from "@/lib/push";
+import { notifyOne, notifyStaff, type PushMessage } from "@/lib/push";
 import { endStaffSession, pinMatches, requireStaff, startStaffSession } from "@/lib/session";
-import type { OrderStatus, RequestKind, RequestStatus } from "@/lib/types";
+import type { OrderStatus, RequestKind, RequestStatus, StaffBoardData } from "@/lib/types";
 
 export type ActionResult = { ok: true; total?: number | null } | { ok: false; error: string };
 
@@ -29,6 +29,32 @@ function roomNumber(value: unknown): number {
   return Number.isInteger(room) && room > 0 && room < 1000 ? room : 0;
 }
 
+// Re-alert staff phones at 2 and 4 minutes while nobody has picked the item up
+// (it is still "new" on the board). Same tag, so the phone rings again instead of
+// stacking notifications. Runs after the guest's response; the room page allows
+// the function to live for up to 5 minutes (maxDuration).
+const REMIND_AFTER_MINUTES = [2, 4];
+
+async function remindWhileNew(type: "request" | "order", id: string, alert: PushMessage): Promise<void> {
+  let waited = 0;
+  for (const minutes of REMIND_AFTER_MINUTES) {
+    await new Promise((resolve) => setTimeout(resolve, (minutes - waited) * 60_000));
+    waited = minutes;
+    try {
+      const board = await rpc<StaffBoardData>("staff_board");
+      const item = type === "request" ? board.requests.find((r) => r.id === id) : board.orders.find((o) => o.id === id);
+      if (!item || item.status !== "new") return;
+    } catch {
+      return;
+    }
+    await notifyStaff({
+      ...alert,
+      title: `⏰ Still waiting ${minutes} min · ${alert.title.replace(/^\S+ /, "")}`,
+      body: `Nobody has picked this up yet. ${alert.body}`,
+    });
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Guest
 // ---------------------------------------------------------------------------
@@ -37,20 +63,27 @@ const KINDS: RequestKind[] = ["call_staff", "towels", "cleaning", "water", "bedd
 
 export async function sendRequest(room: number, kind: RequestKind, message: string): Promise<ActionResult> {
   if (!roomNumber(room) || !KINDS.includes(kind)) return guestError(new DbError("bad_request", "input"));
+  let created: { id: string } | null = null;
   try {
-    await rpc("guest_request", { p_room: roomNumber(room), p_kind: kind, p_message: String(message ?? "").slice(0, 500) });
+    created = await rpc<{ id: string }>("guest_request", {
+      p_room: roomNumber(room),
+      p_kind: kind,
+      p_message: String(message ?? "").slice(0, 500),
+    });
   } catch (error) {
     return guestError(error);
   }
   const note = String(message ?? "").trim();
+  const alert = {
+    title: kind === "call_staff" ? `🔔 Room ${room} is calling staff` : `🔔 Room ${room}: ${REQUEST_LABELS[kind]}`,
+    body: note ? `“${note.slice(0, 140)}”` : "Tap to open the board.",
+    tag: `request-${created?.id ?? `${room}-${kind}`}`,
+  };
   // Sent after the guest already has the answer, so a slow push service never delays them.
-  after(() =>
-    notifyStaff({
-      title: kind === "call_staff" ? `Room ${room} is calling staff` : `Room ${room}: ${REQUEST_LABELS[kind]}`,
-      body: note ? `“${note.slice(0, 140)}”` : "Tap to open the board.",
-      tag: `request-${room}-${kind}`,
-    }),
-  );
+  after(async () => {
+    await notifyStaff(alert);
+    if (created?.id) await remindWhileNew("request", created.id, alert);
+  });
   revalidatePath(`/room/${room}`);
   return { ok: true };
 }
@@ -77,18 +110,20 @@ export async function placeOrder(
       p_note: String(note ?? "").slice(0, 500),
       p_deliver_at: String(deliverAt ?? "").slice(0, 40),
     });
-    after(() =>
-      notifyStaff({
-        title: `Room ${room}: breakfast order`,
-        body: [
-          (result?.items ?? []).map((line) => `${line.qty}× ${line.name}`).join(", "),
-          result?.deliver_at ? `Bring: ${result.deliver_at}` : "",
-        ]
-          .filter(Boolean)
-          .join(" · "),
-        tag: `order-${result?.id ?? room}`,
-      }),
-    );
+    const alert = {
+      title: `🍳 Room ${room}: breakfast order`,
+      body: [
+        (result?.items ?? []).map((line) => `${line.qty}× ${line.name}`).join(", "),
+        result?.deliver_at ? `Bring: ${result.deliver_at}` : "",
+      ]
+        .filter(Boolean)
+        .join(" · "),
+      tag: `order-${result?.id ?? room}`,
+    };
+    after(async () => {
+      await notifyStaff(alert);
+      if (result?.id) await remindWhileNew("order", result.id, alert);
+    });
     revalidatePath(`/room/${room}`);
     return { ok: true, total: result?.total ?? null };
   } catch (error) {

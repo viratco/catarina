@@ -24,20 +24,28 @@ export function Sheet({
   locked?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  // Latest close handler and lock state, read from the listeners below. Keeping them out of the
+  // effect's dependencies matters: re-running it on every render (each keystroke in a text box
+  // re-renders the parent) would move focus back to the sheet and close the phone keyboard.
+  const latest = useRef({ onClose, locked });
+  useEffect(() => {
+    latest.current = { onClose, locked };
+  });
   useEffect(() => {
     if (!open) return;
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !locked) onClose();
+      if (event.key === "Escape" && !latest.current.locked) latest.current.onClose();
     };
     document.addEventListener("keydown", onKey);
-    ref.current?.focus();
+    // Focus the sheet once when it opens (for screen readers and Escape), never while typing.
+    ref.current?.focus({ preventScroll: true });
     return () => {
       document.body.style.overflow = previous;
       document.removeEventListener("keydown", onKey);
     };
-  }, [open, onClose, locked]);
+  }, [open]);
 
   if (!open) return null;
   // Rendered at the end of <body> so it always sits above the tab bar and animated sections.

@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Volume2, VolumeX } from "lucide-react";
 
 /**
- * Beeps (and vibrates, where supported) when a request or order id appears
- * that this tab has not seen yet. Browsers only allow sound after a tap, so
+ * Rings (and vibrates, where supported) when a request or order id appears
+ * that this tab has not seen yet, then again every 20 seconds while anything is
+ * still new. Browsers only allow sound after a tap, so
  * staff turn it on once per device; the choice is remembered.
  */
 export function NewAlert({ newIds }: { newIds: string[] }) {
@@ -19,29 +20,45 @@ export function NewAlert({ newIds }: { newIds: string[] }) {
     if (localStorage.getItem("catarina-sound") === "on") setSoundOn(true);
   }, []);
 
+  // A loud three-tone chime, played twice.
+  const ring = useCallback(() => {
+    audio.current ??= new AudioContext();
+    const ctx = audio.current;
+    void ctx.resume();
+    [0, 0.18, 0.36, 0.9, 1.08, 1.26].forEach((offset, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.value = [880, 1175, 1568][i % 3];
+      gain.gain.setValueAtTime(0.0001, ctx.currentTime + offset);
+      gain.gain.exponentialRampToValueAtTime(0.9, ctx.currentTime + offset + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + offset + 0.16);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(ctx.currentTime + offset);
+      osc.stop(ctx.currentTime + offset + 0.18);
+    });
+  }, []);
+
   useEffect(() => {
     const fresh = newIds.filter((id) => !seen.current?.has(id));
     const first = seen.current === null;
     seen.current = new Set([...(seen.current ?? []), ...newIds]);
     document.title = newIds.length ? `(${newIds.length}) New · Catarina staff` : "Catarina staff";
     if (first || fresh.length === 0) return;
-    navigator.vibrate?.([200, 100, 200]);
-    if (!soundOn) return;
-    audio.current ??= new AudioContext();
-    const ctx = audio.current;
-    void ctx.resume();
-    [0, 0.25].forEach((offset) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.frequency.value = 880;
-      gain.gain.setValueAtTime(0.0001, ctx.currentTime + offset);
-      gain.gain.exponentialRampToValueAtTime(0.4, ctx.currentTime + offset + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + offset + 0.2);
-      osc.connect(gain).connect(ctx.destination);
-      osc.start(ctx.currentTime + offset);
-      osc.stop(ctx.currentTime + offset + 0.22);
-    });
-  }, [newIds, soundOn]);
+    navigator.vibrate?.([600, 200, 600, 200, 600]);
+    if (soundOn) ring();
+  }, [newIds, soundOn, ring]);
+
+  // While anything is still waiting, ring again every 20 seconds until someone taps it.
+  const waiting = newIds.length > 0;
+  useEffect(() => {
+    if (!waiting || !soundOn) return;
+    const timer = setInterval(() => {
+      navigator.vibrate?.([400, 150, 400]);
+      ring();
+    }, 20_000);
+    return () => clearInterval(timer);
+  }, [waiting, soundOn, ring]);
 
   return (
     <button

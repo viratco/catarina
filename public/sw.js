@@ -13,13 +13,18 @@ self.addEventListener("push", (event) => {
   event.waitUntil(
     self.registration.showNotification(title, {
       body: data.body || "",
-      tag: data.tag || undefined,
-      renotify: Boolean(data.tag),
+      tag: data.tag || "catarina",
+      // Ring and vibrate again even when it replaces an earlier alert (e.g. a reminder).
+      renotify: true,
+      silent: false,
+      // Stays on screen until someone taps or dismisses it.
       requireInteraction: true,
       icon: "/icon-192.png",
       badge: "/badge-96.png",
-      vibrate: [200, 100, 200, 100, 200],
+      // Long, insistent pattern (phones that allow per-alert vibration use it).
+      vibrate: [600, 200, 600, 200, 600, 200, 1200],
       timestamp: Date.now(),
+      actions: [{ action: "open", title: "Open board" }],
       data: { url: data.url || "/staff" },
     }),
   );

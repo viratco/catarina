@@ -7,6 +7,8 @@ import { greeting } from "@/lib/format";
 import type { GuestRoomData } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
+// Guest actions keep running after the reply to remind staff about unanswered requests (see actions.ts).
+export const maxDuration = 300;
 
 type Props = { params: Promise<{ room: string }> };
 
