@@ -1,9 +1,9 @@
 import { headers } from "next/headers";
-import { Coffee, BellRing, Wifi, TriangleAlert } from "lucide-react";
+import { BedDouble, BellRing, Clock, Coffee, Phone, Sparkles, TriangleAlert, Wifi } from "lucide-react";
 import { PrintButton } from "@/components/print-button";
 import { StaffNav } from "@/components/staff-nav";
 import { rpc } from "@/lib/db";
-import { qrSvg, roomUrl } from "@/lib/qr";
+import { roomUrl, styledQrSvg } from "@/lib/qr";
 import { requireStaff } from "@/lib/session";
 import { staffLang } from "@/lib/staff-lang";
 import type { StaffSetupData } from "@/lib/types";
@@ -26,7 +26,7 @@ export default async function QrPage() {
   const cards = await Promise.all(
     rooms.map(async (room) => {
       const url = roomUrl(base, room.number);
-      return { room, url, svg: await qrSvg(url) };
+      return { room, url, svg: styledQrSvg(url, { logoHref: "/brand/sandane-mark.png", dark: "#14302a", eye: "#9a6a28" }) };
     }),
   );
   const local = /localhost|127\.0\.0\.1|192\.168\./.test(base);
@@ -53,35 +53,60 @@ export default async function QrPage() {
             </div>
           </div>
         ) : null}
-        <div className="qr-grid">
-          {cards.map(({ room, url, svg }) => (
-            <div className="qr-card" key={room.number}>
-              <div className="top">
-                <span className="eyebrow" style={{ opacity: 0.75 }}>
-                  {settings.property_name}
-                </span>
-                <span className="room">{room.name}</span>
-              </div>
-              <div className="code" dangerouslySetInnerHTML={{ __html: svg }} />
-              <div className="bottom">
-                <strong style={{ fontFamily: "var(--display)", fontWeight: 500, fontSize: "1.2rem" }}>Scan with your phone camera</strong>
-                <div className="feats">
-                  <span>
-                    <Wifi /> Wi-Fi
-                  </span>
-                  <span>
-                    <BellRing /> Room service
-                  </span>
-                  <span>
-                    <Coffee /> Breakfast
-                  </span>
-                </div>
-                <span className="tiny muted">{url.replace(/^https?:\/\//, "")}</span>
-              </div>
+        <div className="qr-sheets">
+          {sheets(cards, 4).map((sheet, i) => (
+            <div className="qr-sheet" key={i}>
+              {sheet.map(({ room, url, svg }) => (
+                <article className="qr-card" key={room.number}>
+                  <header className="qr-head">
+                    <span className="qr-logo" role="img" aria-label="Sandane Homes" />
+                    <h2 className="qr-name">Catarina</h2>
+                    <p className="qr-by">by Sandane Homes</p>
+                  </header>
+                  <div className="qr-arch">
+                    <p className="qr-room">{room.name}</p>
+                    <div className="qr-frame" dangerouslySetInnerHTML={{ __html: svg }} />
+                    <p className="qr-scan">Scan with your phone camera</p>
+                    <p className="qr-noapp">No app, no sign-up</p>
+                  </div>
+                  <div className="qr-feats">
+                    <p className="qr-orn">
+                      <span>At your fingertips</span>
+                    </p>
+                    <ul>
+                      {features(Boolean(settings.staff_phone)).map(({ icon: Icon, text }) => (
+                        <li key={text}>
+                          <Icon />
+                          {text}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  <footer className="qr-url">{url.replace(/^https?:\/\//, "")}</footer>
+                </article>
+              ))}
             </div>
           ))}
         </div>
       </div>
     </div>
   );
+}
+
+function features(helpDesk: boolean) {
+  return [
+    { icon: Wifi, text: "Wi-Fi name & password" },
+    { icon: BellRing, text: "Call staff to your room" },
+    { icon: Sparkles, text: "Fresh towels & cleaning" },
+    { icon: BedDouble, text: "Water, pillows & blankets" },
+    { icon: Coffee, text: "Breakfast to your room" },
+    helpDesk ? { icon: Phone, text: "Call the help desk" } : { icon: Clock, text: "Follow your request live" },
+  ];
+}
+
+/** Four cards to a printed A4 sheet. */
+function sheets<T>(items: T[], size: number): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < items.length; i += size) out.push(items.slice(i, i + size));
+  return out;
 }
