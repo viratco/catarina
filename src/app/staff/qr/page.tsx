@@ -56,7 +56,7 @@ export default async function QrPage() {
         <div className="qr-sheets">
           {sheets(cards, 4).map((sheet, i) => (
             <div className="qr-sheet" key={i}>
-              {sheet.map(({ room, url, svg }) => (
+              {sheet.map(({ room, svg }) => (
                 <article className="qr-card" key={room.number}>
                   <header className="qr-head">
                     <span className="qr-logo" role="img" aria-label="Sandane Homes" />
@@ -81,8 +81,8 @@ export default async function QrPage() {
                         </li>
                       ))}
                     </ul>
+                    <p className="qr-more">…and many more</p>
                   </div>
-                  <footer className="qr-url">{url.replace(/^https?:\/\//, "")}</footer>
                 </article>
               ))}
             </div>
