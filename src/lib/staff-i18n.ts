@@ -1,3 +1,4 @@
+import { SPOTS } from "./places";
 import type { OrderStatus, RequestKind, RequestStatus } from "./types";
 
 /**
@@ -161,11 +162,12 @@ export function staffText(lang: Lang): StaffText {
   return lang === "hi" ? hi : en;
 }
 
-/** "Room 3" (the default room name) becomes "कमरा 3" in Hindi; custom names stay as typed. */
+/** "Room 3" (the default room name) becomes "कमरा 3" in Hindi, "Terrace" becomes "टैरेस"; custom names stay as typed. */
 export function roomLabel(name: string, lang: Lang): string {
   if (lang !== "hi") return name;
   const match = name.match(/^Room (\d+)$/);
-  return match ? `कमरा ${match[1]}` : name;
+  if (match) return `कमरा ${match[1]}`;
+  return SPOTS.find((spot) => spot.name === name)?.nameHi ?? name;
 }
 
 /** Delivery times are saved in English ("Tomorrow, 8:00 am"); show them in Hindi when asked. */

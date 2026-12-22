@@ -6,6 +6,7 @@ import { StaffNav } from "@/components/staff-nav";
 import { rpc } from "@/lib/db";
 import { requireStaff } from "@/lib/session";
 import { staffLang } from "@/lib/staff-lang";
+import { isSpot, placePath } from "@/lib/places";
 import type { StaffSetupData } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -85,11 +86,11 @@ export default async function SetupPage({ searchParams }: Props) {
                   <div className="spread">
                     <div className="row" style={{ gap: 10 }}>
                       <div className="room-badge" style={{ width: 44, height: 44, borderRadius: 13 }}>
-                        <b style={{ fontSize: "1.25rem" }}>{room.number}</b>
+                        <b style={{ fontSize: "1.25rem" }}>{isSpot(room.number) ? room.name.charAt(0) : room.number}</b>
                       </div>
                       <div>
                         <strong>{room.name}</strong>
-                        <div className="tiny muted">/room/{room.number}</div>
+                        <div className="tiny muted">{placePath(room.number)}</div>
                       </div>
                     </div>
                     <Saved when={saved === `room-${room.number}`} />

@@ -32,3 +32,10 @@ select * from (values
   ('Drinks',      'Fresh lime soda',       'Sweet, salted or mixed (demo)',                    90.00, true, 110)
 ) as v(category, name, description, price, veg, sort)
 where not exists (select 1 from public.menu_items);
+
+-- Shared spaces with their own QR code (src/lib/places.ts). Same Wi-Fi as Room 1 to start with.
+insert into public.rooms (number, name, wifi_ssid, wifi_password)
+select v.number, v.name, coalesce(r.wifi_ssid, ''), coalesce(r.wifi_password, '')
+from (values (101, 'Pool table'), (102, 'Terrace')) as v (number, name)
+left join public.rooms r on r.number = 1
+on conflict (number) do nothing;

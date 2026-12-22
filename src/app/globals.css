@@ -610,3 +610,16 @@ details.panel > summary svg { width: 18px; height: 18px; transition: transform 0
 .lang-switch + .s-nav { margin-left: 0; }
 @media (max-width: 560px) { .s-top .lang-switch { margin-right: 0; } }
 .job-note-original { display: block; margin-top: 4px; font-style: normal; font-size: 0.8rem; opacity: 0.65; }
+
+/* Pool table / terrace pages */
+.room-pick { display: grid; gap: 8px; }
+.room-pick > span { color: var(--ink-2); font-weight: 600; }
+.room-pick-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.room-pick-row button {
+  appearance: none; border: 1px solid var(--line-strong); background: var(--paper); color: var(--ink-2); border-radius: 999px;
+  padding: 8px 14px; font: inherit; font-size: 0.88rem; font-weight: 600; transition: all 0.15s;
+}
+.room-pick-row button.on { background: var(--forest); border-color: var(--forest); color: var(--forest-ink); }
+.spot-notes { display: grid; gap: 6px; padding: 14px 16px; border-radius: var(--r-md); background: #f1ebe0; color: var(--ink-2); font-size: 0.9rem; }
+.room-badge.spot { background: linear-gradient(160deg, #26493d, var(--forest)); }
+.room-badge.spot small { letter-spacing: 0.04em; white-space: nowrap; font-size: 0.5rem; }

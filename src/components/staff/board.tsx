@@ -7,6 +7,7 @@ import { NewAlert } from "@/components/new-alert";
 import { PushSetup } from "./push-setup";
 import { SERVICES } from "@/components/guest/service";
 import { formatPrice, formatTime } from "@/lib/format";
+import { isSpot } from "@/lib/places";
 import { deliverLabel, roomLabel, staffText, type Lang, type StaffText } from "@/lib/staff-i18n";
 import { guestNoteToHindi } from "@/lib/hindi-notes";
 import type { BreakfastOrder, OrderStatus, RequestStatus, ServiceRequest, StaffBoardData } from "@/lib/types";
@@ -79,10 +80,17 @@ function JobCard({ job, roomName, now, tx, lang }: { job: Job; roomName: string;
   return (
     <article className={`job ${job.status === "new" ? "is-new" : ""} ${late ? "is-late" : ""}`} aria-busy={pending}>
       <div className="job-head">
-        <div className="room-badge" aria-label={roomName}>
-          <small>{t.room}</small>
-          <b>{job.room}</b>
-        </div>
+        {isSpot(job.room) ? (
+          <div className="room-badge spot" aria-label={roomName}>
+            <small>{roomName}</small>
+            <b>{roomName.charAt(0)}</b>
+          </div>
+        ) : (
+          <div className="room-badge" aria-label={roomName}>
+            <small>{t.room}</small>
+            <b>{job.room}</b>
+          </div>
+        )}
         <div className="grow">
           <div className="job-title">
             <Icon />

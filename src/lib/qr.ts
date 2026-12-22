@@ -1,10 +1,6 @@
 import "server-only";
 import QRCode from "qrcode";
 
-export function roomUrl(baseUrl: string, room: number): string {
-  return `${baseUrl.replace(/\/+$/, "")}/room/${room}`;
-}
-
 type StyledQrOptions = {
   /** Image placed in the middle of the code (path or data: URI). */
   logoHref?: string;

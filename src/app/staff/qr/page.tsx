@@ -1,9 +1,10 @@
 import { headers } from "next/headers";
-import { BedDouble, BellRing, Clock, Coffee, Phone, Sparkles, TriangleAlert, Wifi } from "lucide-react";
+import { Armchair, BedDouble, BellRing, CircleDot, Clock, Coffee, Flame, RotateCcw, Wine, Phone, Sparkles, TriangleAlert, Wifi, type LucideIcon } from "lucide-react";
 import { PrintButton } from "@/components/print-button";
 import { StaffNav } from "@/components/staff-nav";
 import { rpc } from "@/lib/db";
-import { roomUrl, styledQrSvg } from "@/lib/qr";
+import { spotByNumber, placePath } from "@/lib/places";
+import { styledQrSvg } from "@/lib/qr";
 import { requireStaff } from "@/lib/session";
 import { staffLang } from "@/lib/staff-lang";
 import type { StaffSetupData } from "@/lib/types";
@@ -25,7 +26,7 @@ export default async function QrPage() {
   const { rooms, settings } = await rpc<StaffSetupData>("staff_setup");
   const cards = await Promise.all(
     rooms.map(async (room) => {
-      const url = roomUrl(base, room.number);
+      const url = `${base.replace(/\/+$/, "")}${placePath(room.number)}`;
       return { room, url, svg: styledQrSvg(url, { logoHref: "/brand/sandane-mark.png", dark: "#14302a", eye: "#9a6a28" }) };
     }),
   );
@@ -74,7 +75,7 @@ export default async function QrPage() {
                       <span>At your fingertips</span>
                     </p>
                     <ul>
-                      {features(Boolean(settings.staff_phone)).map(({ icon: Icon, text }) => (
+                      {features(room.number, Boolean(settings.staff_phone)).map(({ icon: Icon, text }) => (
                         <li key={text}>
                           <Icon />
                           {text}
@@ -93,7 +94,22 @@ export default async function QrPage() {
   );
 }
 
-function features(helpDesk: boolean) {
+const SPOT_ICONS: Record<string, LucideIcon> = {
+  bell: BellRing,
+  wifi: Wifi,
+  cues: CircleDot,
+  rack: RotateCcw,
+  ice: Wine,
+  bonfire: Flame,
+  chairs: Armchair,
+};
+
+function features(number: number, helpDesk: boolean) {
+  const spot = spotByNumber(number);
+  if (spot) {
+    const list = spot.card.map(({ icon, text }) => ({ icon: SPOT_ICONS[icon] ?? Sparkles, text }));
+    return [...list, helpDesk ? { icon: Phone, text: "Call the help desk" } : { icon: Clock, text: "Staff alerted instantly" }];
+  }
   return [
     { icon: Wifi, text: "Wi-Fi name & password" },
     { icon: BellRing, text: "Call staff to your room" },

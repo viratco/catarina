@@ -27,6 +27,15 @@ export function GuestApp({ data, greeting }: { data: GuestRoomData; greeting: st
   const open = room.accepting_requests;
   const firstName = settings.property_name.split(" by ")[0] || settings.property_name;
 
+  // Remember this phone's room, so the pool table and terrace pages know who is asking.
+  useEffect(() => {
+    try {
+      window.localStorage.setItem("catarina-my-room", String(room.number));
+    } catch {
+      // Private mode: fine, the guest can pick their room there.
+    }
+  }, [room.number]);
+
   // Open the tab named in the address (#breakfast, #activity) and keep it there on reload.
   useEffect(() => {
     const sync = () => {

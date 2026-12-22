@@ -7,6 +7,7 @@ import { DbError, rpc } from "@/lib/db";
 import { REQUEST_LABELS } from "@/lib/format";
 import { asLang, deliverLabel, staffText } from "@/lib/staff-i18n";
 import { guestNoteToHindi } from "@/lib/hindi-notes";
+import { placeName, placeNameHi, placePath } from "@/lib/places";
 import { notifyOne, notifyStaff, type PushMessage } from "@/lib/push";
 import { endStaffSession, pinMatches, requireStaff, startStaffSession } from "@/lib/session";
 import type { OrderStatus, RequestKind, RequestStatus, StaffBoardData } from "@/lib/types";
@@ -78,9 +79,10 @@ export async function sendRequest(room: number, kind: RequestKind, message: stri
   const note = String(message ?? "").trim();
   // Hindi on top, English underneath, so every staff phone can read it.
   const hindi = staffText("hi");
-  const english = kind === "call_staff" ? `Room ${room} is calling staff` : `Room ${room}: ${REQUEST_LABELS[kind]}`;
+  const place = placeName(room);
+  const english = kind === "call_staff" ? `${place} is calling staff` : `${place}: ${REQUEST_LABELS[kind]}`;
   const alert = {
-    title: `🔔 कमरा ${room} · ${kind === "call_staff" ? "मेहमान स्टाफ़ को बुला रहे हैं" : hindi.requests[kind]}`,
+    title: `🔔 ${placeNameHi(room)} · ${kind === "call_staff" ? "मेहमान स्टाफ़ को बुला रहे हैं" : hindi.requests[kind]}`,
     body: note ? `${english} · “${note.slice(0, 140)}”` : english,
     tag: `request-${created?.id ?? `${room}-${kind}`}`,
   };
@@ -91,7 +93,7 @@ export async function sendRequest(room: number, kind: RequestKind, message: stri
     await notifyStaff(message);
     if (created?.id) await remindWhileNew("request", created.id, message);
   });
-  revalidatePath(`/room/${room}`);
+  revalidatePath(placePath(room));
   return { ok: true };
 }
 

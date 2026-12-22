@@ -11,6 +11,21 @@
  */
 
 const TERMS: Record<string, string> = {
+  // Pool table and terrace quick asks (src/lib/places.ts)
+  "pool cues and balls": "पूल के क्यू और बॉल",
+  "chalk for the cues": "क्यू के लिए चॉक",
+  "set up the pool table": "पूल टेबल पर नया गेम लगाना है",
+  "pool table": "पूल टेबल",
+  "light the bonfire": "अलाव जलाना है",
+  "clean up the terrace": "टैरेस की टेबल साफ़ करनी है",
+  "room guest": "कमरे के मेहमान",
+  cue: "क्यू",
+  cues: "क्यू",
+  ball: "बॉल",
+  balls: "बॉल",
+  chalk: "चॉक",
+  terrace: "टैरेस",
+  people: "लोग",
   // Problems and states (longer phrases win over single words)
   "not working": "काम नहीं कर रहा",
   "isn't working": "काम नहीं कर रहा",
