@@ -1,5 +1,6 @@
+import Link from "next/link";
 import { headers } from "next/headers";
-import { Armchair, BedDouble, BellRing, CircleDot, Clock, Coffee, Flame, RotateCcw, Wine, Phone, Sparkles, TriangleAlert, Wifi, type LucideIcon } from "lucide-react";
+import { Armchair, BedDouble, BellRing, CircleDot, Clock, Coffee, Flame, RotateCcw, Wine, Phone, Sparkles, ScrollText, TriangleAlert, Wifi, type LucideIcon } from "lucide-react";
 import { PrintButton } from "@/components/print-button";
 import { StaffNav } from "@/components/staff-nav";
 import { rpc } from "@/lib/db";
@@ -43,7 +44,12 @@ export default async function QrPage() {
               They open <strong>{base.replace(/^https?:\/\//, "")}/room/…</strong>. Print, cut and place one in each room.
             </p>
           </div>
-          <PrintButton />
+          <div className="row" style={{ gap: 8 }}>
+            <Link href="/staff/qr/guidelines" className="btn btn-sm">
+              <ScrollText /> Guideline cards
+            </Link>
+            <PrintButton />
+          </div>
         </div>
         {local ? (
           <div className="paused no-print">
