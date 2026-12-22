@@ -1,4 +1,4 @@
-// Printed guideline cards (Staff → QR codes → Guideline cards). Edit the words here.
+// Printed guideline cards (/guidelines, also Staff → QR codes → Guideline cards). Edit the words here.
 // Rooms and kitchen follow the Sandane Homes cards already in use; pool table, rooftop
 // and bar were written for Catarina.
 
@@ -49,7 +49,7 @@ export const GUIDELINE_CARDS: GuidelineCard[] = [
   {
     id: "rooms",
     kicker: "Guest guidelines",
-    title: "Welcome to Catarina",
+    title: "Welcome to Catarina!",
     intro: "We're delighted to have you with us.",
     items: [
       { icon: Hourglass, title: "Check-out by 11:00 am", text: "This gives us time to prepare the room for the next guest. Late check-out may incur extra charges." },
@@ -63,12 +63,12 @@ export const GUIDELINE_CARDS: GuidelineCard[] = [
       { icon: BellRing, title: "We're here to help", text: "Scan the QR code in your room to call staff, ask for towels or order breakfast." },
       { icon: Heart, title: "Kindness first", text: "Our team is here to make your stay special. A little courtesy keeps Catarina peaceful and welcoming." },
     ],
-    outro: "Thank you for staying with us",
+    outro: "Thank you for staying with us!",
   },
   {
     id: "kitchen",
     kicker: "Kitchen guidelines",
-    title: "Welcome to the kitchen",
+    title: "Welcome to the Catarina kitchen!",
     intro: "Let's keep it cosy and clean for everyone. A few simple guidelines:",
     items: [
       { icon: Brush, title: "Clean as you go", text: "Please wipe surfaces and tidy up while cooking." },
@@ -77,12 +77,12 @@ export const GUIDELINE_CARDS: GuidelineCard[] = [
       { icon: Recycle, title: "Waste & recycling", text: "Dispose of trash properly and help us sort recyclables." },
       { icon: VolumeX, title: "Be considerate", text: "Keep noise and smells reasonable, so all guests can enjoy the space." },
     ],
-    outro: "Thank you for helping",
+    outro: "Thank you for helping!",
   },
   {
     id: "pool",
     kicker: "Pool table rules",
-    title: "Rack 'em up",
+    title: "Rack 'em up!",
     intro: "Enjoy the game, and help us keep the table in great shape for everyone.",
     items: [
       { icon: GlassWater, title: "No drinks on the table", text: "Keep drinks, food and phones off the table and its rails. One spill can ruin the cloth." },
@@ -99,7 +99,7 @@ export const GUIDELINE_CARDS: GuidelineCard[] = [
   {
     id: "rooftop",
     kicker: "Rooftop guidelines",
-    title: "Up on the rooftop",
+    title: "Up on the rooftop!",
     intro: "The best seat at Catarina. A few things to keep it safe and lovely for everyone.",
     items: [
       { icon: TriangleAlert, title: "Stay safe at the edge", text: "Please don't sit, stand or climb on the railings or walls." },
@@ -111,12 +111,12 @@ export const GUIDELINE_CARDS: GuidelineCard[] = [
       { icon: Sparkles, title: "Leave it tidy", text: "Let us know when you're done, so the team can clear up." },
       { icon: BellRing, title: "Need ice, glasses or the bonfire?", text: "Scan the QR code on the rooftop and we'll be right up." },
     ],
-    outro: "Enjoy the view",
+    outro: "Enjoy the view!",
   },
   {
     id: "bar",
     kicker: "Bar guidelines",
-    title: "At the bar",
+    title: "Welcome to the bar!",
     intro: "Pour, relax and enjoy. Here's how we keep the bar a happy place.",
     items: [
       { icon: Wine, title: "Bring your own", text: "BYOB is welcome, with no corkage charge." },
@@ -127,6 +127,6 @@ export const GUIDELINE_CARDS: GuidelineCard[] = [
       { icon: CarTaxiFront, title: "Don't drink and drive", text: "Plan a cab or a driver if you've been drinking." },
       { icon: Sparkles, title: "Leave it tidy", text: "Let us know when you're done, so the team can clear the glasses." },
     ],
-    outro: "Cheers, and enjoy responsibly",
+    outro: "Cheers, and enjoy responsibly!",
   },
 ];

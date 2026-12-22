@@ -624,64 +624,43 @@ details.panel > summary svg { width: 18px; height: 18px; transition: transform 0
 .room-badge.spot { background: linear-gradient(160deg, #26493d, var(--forest)); }
 .room-badge.spot small { letter-spacing: 0.04em; white-space: nowrap; font-size: 0.5rem; }
 
-/* Guideline cards: A5 (148 x 210 mm), two to an A4 landscape sheet when printed */
-.gl-sheets { display: flex; flex-wrap: wrap; gap: 22px; margin-top: 18px; }
-.gl-sheet { display: contents; }
+/* Guideline cards: white A5 (148 x 210 mm), one per printed page. Same look as the
+   Sandane Homes cards in the rooms: typewriter heading, logo and label on the right,
+   black rule, outline icons, serif titles over condensed text. */
+.gl-cards { display: flex; flex-wrap: wrap; gap: 22px; }
 .gl-card {
-  --foil: linear-gradient(120deg, #a87a30 0%, #ecd393 26%, #b98b3f 48%, #f5e2ab 70%, #a87a30 100%);
-  --gold-line: #d4b16c;
-  width: 148mm; height: 210mm; flex: none; position: relative; overflow: hidden; display: flex; flex-direction: column;
-  padding: 10mm 12mm 9mm; border-radius: 4mm; color: #efe5cf; box-shadow: var(--shadow-lg);
-  background:
-    radial-gradient(90% 34% at 50% 0%, rgba(236, 211, 147, 0.2), transparent 70%),
-    radial-gradient(80% 30% at 50% 100%, rgba(168, 122, 48, 0.14), transparent 70%),
-    repeating-linear-gradient(45deg, rgba(212, 177, 108, 0.06) 0 0.2mm, transparent 0.2mm 4.6mm),
-    repeating-linear-gradient(-45deg, rgba(212, 177, 108, 0.06) 0 0.2mm, transparent 0.2mm 4.6mm),
-    linear-gradient(180deg, #1f4337 0%, #163329 55%, #0f241d 100%);
-  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  width: 148mm; height: 210mm; flex: none; display: flex; flex-direction: column; overflow: hidden;
+  padding: 13mm 12mm 10mm 12mm; background: #fff; color: #1d1d1b; box-shadow: var(--shadow); border-radius: 1.5mm;
 }
-.gl-card::before, .gl-card::after { content: ""; position: absolute; pointer-events: none; border-radius: 2.8mm; }
-.gl-card::before { inset: 4mm; border: 0.3mm solid var(--gold-line); opacity: 0.85; }
-.gl-card::after { inset: 5mm; border: 0.15mm solid var(--gold-line); opacity: 0.4; }
-.gl-head { position: relative; z-index: 1; display: grid; justify-items: center; text-align: center; }
-.gl-logo { width: 15mm; height: 15mm; }
-.gl-brand { margin-top: 2mm; font-family: var(--display); font-style: italic; font-size: 5.4mm; line-height: 1; color: #fbf4e4; }
-.gl-brand span {
-  display: block; margin-top: 1.4mm; font-family: var(--body); font-style: normal; font-size: 1.9mm; font-weight: 700; letter-spacing: 0.44em; text-transform: uppercase; padding-left: 0.44em;
-  background: var(--foil); -webkit-background-clip: text; background-clip: text; color: transparent;
+.gl-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 6mm; }
+.gl-welcome h2 { font-family: var(--gl-mono), ui-monospace, monospace; font-weight: 500; font-size: 5.6mm; line-height: 1.35; letter-spacing: 0.06em; color: #1d1d1b; margin: 0; }
+.gl-welcome p { margin-top: 3mm; font-family: var(--gl-mono), ui-monospace, monospace; font-size: 3mm; line-height: 1.45; letter-spacing: 0.02em; color: #2c2c2a; max-width: 82mm; }
+.gl-mark { flex: none; display: grid; justify-items: center; gap: 1.6mm; padding-bottom: 0.6mm; }
+.gl-dogs {
+  width: 17mm; height: 24mm; background: #2f2f2d;
+  -webkit-mask: url(/brand/sandane-mark.png) center / contain no-repeat; mask: url(/brand/sandane-mark.png) center / contain no-repeat;
 }
-.gl-kicker { width: 100%; margin-top: 5mm; display: flex; align-items: center; gap: 2mm; font-size: 2.2mm; line-height: 1; font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold-line); }
-.gl-kicker::before, .gl-kicker::after { content: ""; flex: 1; height: 0.25mm; background: linear-gradient(90deg, transparent, var(--gold-line)); }
-.gl-kicker::after { transform: scaleX(-1); }
-.gl-kicker span::before, .gl-kicker span::after { content: "\25C6"; font-size: 1.4mm; margin: 0 1.6mm; vertical-align: 0.25mm; }
-.gl-title { margin-top: 3mm; font-family: var(--display); font-weight: 400; font-size: 9mm; line-height: 1.02; color: #fff; letter-spacing: -0.01em; }
-.gl-intro { margin-top: 2mm; font-size: 3mm; line-height: 1.4; color: rgba(239, 229, 207, 0.8); max-width: 105mm; }
-.gl-list { position: relative; z-index: 1; flex: 1; list-style: none; margin: 5mm 0 0; padding: 0; display: grid; gap: var(--gl-gap, 3.4mm); align-content: center; }
-.gl-list li { display: flex; gap: 3.2mm; align-items: flex-start; }
-.gl-ic { flex: none; width: var(--gl-ic, 7.6mm); height: var(--gl-ic, 7.6mm); border-radius: 50%; display: grid; place-items: center; border: 0.25mm solid rgba(212, 177, 108, 0.65); background: rgba(212, 177, 108, 0.08); color: #ecd393; }
-.gl-ic svg { width: calc(var(--gl-ic, 7.6mm) * 0.52); height: calc(var(--gl-ic, 7.6mm) * 0.52); }
-.gl-list li > span:last-child { display: grid; gap: 0.6mm; padding-top: 0.3mm; }
-.gl-list strong { font-family: var(--display); font-weight: 500; font-size: var(--gl-t, 3.65mm); line-height: 1.15; color: #fbf4e4; }
-.gl-list li > span:last-child > span { font-size: var(--gl-d, 2.75mm); line-height: 1.38; color: rgba(239, 229, 207, 0.82); }
-.gl-outro {
-  position: relative; z-index: 1; margin-top: auto; padding-top: 4mm; text-align: center; font-family: var(--display); font-style: italic; font-size: 5mm; line-height: 1;
-  background: var(--foil); -webkit-background-clip: text; background-clip: text; color: transparent;
-}
-.gl-outro::before { content: ""; display: block; width: 14mm; height: 0.3mm; margin: 0 auto 3.4mm; background: var(--foil); }
-/* The rooms card has ten points: a little tighter. */
-.gl-rooms { --gl-gap: 2.1mm; --gl-d: 2.62mm; --gl-t: 3.5mm; --gl-ic: 7.2mm; }
-.gl-rooms .gl-kicker { margin-top: 3.6mm; }
-.gl-rooms .gl-title { margin-top: 2.6mm; }
-.gl-rooms .gl-list { margin-top: 4mm; }
-.gl-rooms .gl-outro { padding-top: 3mm; }
-/* Shorter lists: larger and roomier. */
-.gl-kitchen { --gl-gap: 7mm; --gl-t: 4.6mm; --gl-d: 3.35mm; --gl-ic: 10mm; }
-.gl-bar { --gl-gap: 5mm; --gl-t: 4.1mm; --gl-d: 3.05mm; --gl-ic: 8.6mm; }
-.gl-pool, .gl-rooftop { --gl-gap: 4.2mm; --gl-t: 3.9mm; --gl-d: 2.95mm; --gl-ic: 8.2mm; }
-@page guidelines { size: A4 landscape; margin: 0; }
+.gl-label { font-family: var(--gl-label), "Arial Narrow", sans-serif; font-weight: 500; font-size: 3.5mm; line-height: 1; letter-spacing: 0.02em; text-transform: uppercase; color: #2f2f2d; white-space: nowrap; }
+.gl-rule { border: 0; height: 0.55mm; background: #1d1d1b; margin: 4mm 0 0; }
+.gl-list { list-style: none; margin: 0; padding: 0; flex: 1; display: grid; align-content: space-evenly; gap: var(--gl-gap, 2.6mm); padding-top: 3mm; }
+.gl-list li { display: flex; gap: 4mm; align-items: flex-start; }
+.gl-ic { flex: none; width: var(--gl-ic, 8.6mm); height: var(--gl-ic, 8.6mm); color: #1d1d1b; margin-top: 0.4mm; }
+.gl-list li > span { display: grid; gap: 0.5mm; }
+.gl-list strong { font-family: var(--gl-serif), Georgia, serif; font-weight: 500; font-size: var(--gl-t, 5mm); line-height: 1.1; color: #1d1d1b; }
+.gl-list li > span > span { font-family: var(--gl-sans), "Arial Narrow", sans-serif; font-size: var(--gl-d, 3.3mm); line-height: 1.32; color: #2c2c2a; }
+.gl-foot { text-align: center; padding-top: 3.5mm; }
+.gl-outro { font-family: var(--gl-mono), ui-monospace, monospace; font-weight: 500; font-size: 4mm; letter-spacing: 0.08em; color: #1d1d1b; }
+.gl-sign { margin-top: 1.6mm; font-family: var(--gl-label), "Arial Narrow", sans-serif; font-size: 2.5mm; letter-spacing: 0.14em; text-transform: uppercase; color: #6d6b66; }
+/* Rooms has ten points: a little tighter. Kitchen has five: roomier. */
+.gl-rooms { --gl-gap: 1.6mm; --gl-t: 4.5mm; --gl-d: 3.05mm; --gl-ic: 7.8mm; }
+.gl-kitchen { --gl-t: 6.2mm; --gl-d: 4.2mm; --gl-ic: 11.5mm; }
+.gl-pool, .gl-bar { --gl-t: 5.5mm; --gl-d: 3.7mm; --gl-ic: 9.6mm; }
+.gl-rooftop { --gl-t: 5.3mm; --gl-d: 3.6mm; --gl-ic: 9.4mm; }
+.gl-print { min-height: 100dvh; background: #e9e6e0; padding: 24px; }
+@page guidelines { size: A5; margin: 0; }
 @media print {
-  .gl-sheets { display: block; margin: 0; }
-  .gl-sheet { page: guidelines; display: flex; break-after: page; width: 297mm; height: 210mm; }
-  .gl-sheet:last-child { break-after: auto; }
-  .gl-card { width: 148.5mm; height: 210mm; border-radius: 0; box-shadow: none; }
+  .gl-print { padding: 0; background: #fff; min-height: 0; }
+  .gl-cards { display: block; }
+  .gl-card { page: guidelines; break-after: page; box-shadow: none; border-radius: 0; }
+  .gl-card:last-child { break-after: auto; }
 }

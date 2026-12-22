@@ -48,3 +48,6 @@ next-env.d.ts
 
 # generated QR codes (re-run `npm run qr -- <live url>`)
 /qr/
+
+# printable PDFs made from /guidelines (the combined one is in public/guidelines)
+/print/
