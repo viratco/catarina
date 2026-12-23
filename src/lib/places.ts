@@ -33,15 +33,12 @@ export const SPOTS: Spot[] = [
     nameHi: "पूल टेबल",
     the: "the pool table",
     asks: [
-      { id: "cues", label: "Cues & balls", hint: "A set for the table", message: "Pool cues and balls" },
-      { id: "chalk", label: "Chalk", hint: "For the cue tips", message: "Chalk for the cues" },
       { id: "rack", label: "Set up the table", hint: "Rack the balls for a new game", message: "Set up the pool table" },
       { id: "ice", label: "Ice & glasses", hint: "Brought to the table", message: "Ice and glasses" },
     ],
     notes: ["Bring your own drinks, no corkage."],
     card: [
       { icon: "bell", text: "Call staff to the table" },
-      { icon: "cues", text: "Cues, balls & chalk" },
       { icon: "rack", text: "Set up a new game" },
       { icon: "ice", text: "Ice & glasses" },
       { icon: "wifi", text: "Wi-Fi name & password" },

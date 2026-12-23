@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { headers } from "next/headers";
-import { Armchair, BedDouble, BellRing, CircleDot, Clock, Coffee, Flame, RotateCcw, Wine, Phone, Sparkles, ScrollText, TriangleAlert, Wifi, type LucideIcon } from "lucide-react";
+import { Armchair, BedDouble, BellRing, Clock, Coffee, Flame, RotateCcw, Wine, Phone, Sparkles, ScrollText, TriangleAlert, Wifi, type LucideIcon } from "lucide-react";
 import { PrintButton } from "@/components/print-button";
 import { StaffNav } from "@/components/staff-nav";
 import { rpc } from "@/lib/db";
@@ -103,7 +103,6 @@ export default async function QrPage() {
 const SPOT_ICONS: Record<string, LucideIcon> = {
   bell: BellRing,
   wifi: Wifi,
-  cues: CircleDot,
   rack: RotateCcw,
   ice: Wine,
   bonfire: Flame,

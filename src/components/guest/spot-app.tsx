@@ -5,9 +5,7 @@ import { useRouter } from "next/navigation";
 import {
   Armchair,
   BellRing,
-  Box,
   ChevronRight,
-  CircleDot,
   CirclePause,
   Flame,
   MessageSquarePlus,
@@ -24,8 +22,6 @@ import { Sheet, SheetClose, SuccessCheck, Toast, haptic, type ToastState } from 
 import { WifiPass } from "./wifi";
 
 const ICONS: Record<string, LucideIcon> = {
-  cues: CircleDot,
-  chalk: Box,
   rack: RotateCcw,
   ice: Wine,
   bonfire: Flame,
