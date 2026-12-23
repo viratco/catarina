@@ -37,7 +37,7 @@ export function GuidelineCards({ cards }: { cards: GuidelineCard[] }) {
           </ul>
           <footer className="gl-foot">
             <p className="gl-outro">{card.outro}</p>
-            <p className="gl-sign">Catarina by Sandane Homes · Sushant Lok 3, Gurugram</p>
+            <p className="gl-sign">Catarina by Sandane Homes</p>
           </footer>
         </article>
       ))}

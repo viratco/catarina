@@ -92,7 +92,6 @@ export const GUIDELINE_CARDS: GuidelineCard[] = [
       { icon: Users, title: "Share the table", text: "If others are waiting, take turns and keep games friendly." },
       { icon: Baby, title: "Children", text: "Children are welcome to play with an adult around." },
       { icon: Wrench, title: "Tell us about damage", text: "If a cue, ball or the cloth is damaged, let us know so we can fix it." },
-      { icon: BellRing, title: "Need cues or a new game?", text: "Scan the QR code at the table and we'll bring what you need." },
     ],
     outro: "Good game!",
   },
