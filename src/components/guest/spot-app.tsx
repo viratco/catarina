@@ -20,6 +20,7 @@ import type { Spot, SpotAsk } from "@/lib/places";
 import type { GuestRoomData, RequestKind } from "@/lib/types";
 import { Sheet, SheetClose, SuccessCheck, Toast, haptic, type ToastState } from "./ui";
 import { WifiPass } from "./wifi";
+import { Wordmark } from "@/components/wordmark";
 
 const ICONS: Record<string, LucideIcon> = {
   rack: RotateCcw,
@@ -110,14 +111,7 @@ export function SpotApp({
       <Toast toast={toast} onDone={clearToast} />
       <header className="hero">
         <div className="hero-top">
-          <div className="brand">
-            <span className="brand-mark">{firstName.charAt(0)}</span>
-            <span className="brand-text">
-              {firstName}
-              <br />
-              by Sandane Homes
-            </span>
-          </div>
+          <Wordmark name={firstName} className="wm-hero" />
           <span className="room-pill">{place.name}</span>
         </div>
         <div className="hero-greet">

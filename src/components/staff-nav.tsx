@@ -3,6 +3,7 @@ import { LayoutGrid, LogOut, QrCode, Settings } from "lucide-react";
 import { logout } from "@/app/actions";
 import { staffText, type Lang } from "@/lib/staff-i18n";
 import { LangSwitch } from "./staff/lang-switch";
+import { Wordmark } from "@/components/wordmark";
 
 export function StaffNav({ active, lang = "en" }: { active: string; lang?: Lang }) {
   const t = staffText(lang).nav;
@@ -15,9 +16,8 @@ export function StaffNav({ active, lang = "en" }: { active: string; lang?: Lang 
     <header className="s-top no-print">
       <div className="inner">
         <div className="brand">
-          <span className="brand-mark">C</span>
           <span>
-            <span className="s-title">Catarina</span>
+            <Wordmark tagline="" className="wm-nav" />
             <span className="tiny" style={{ display: "block", opacity: 0.7 }}>
               {t.staff}
             </span>

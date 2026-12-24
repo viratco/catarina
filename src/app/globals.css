@@ -157,6 +157,10 @@ button { cursor: pointer; }
 .hero-greet p { opacity: 0.75; font-size: 0.95rem; }
 .hero-greet h1 { font-size: 2.6rem; margin-top: 6px; font-weight: 400; font-variation-settings: "SOFT" 100, "opsz" 144; }
 .hero-greet h1 em { font-style: italic; color: var(--gold); }
+.hero-greet h1 em.wm-greet {
+  display: block; margin-top: 10px; font-family: var(--font-brand), var(--font-body), sans-serif; font-style: normal; font-size: 0.74em;
+  letter-spacing: 0.26em; text-transform: uppercase; color: var(--gold); line-height: 1.1;
+}
 
 .g-main { padding: 0 16px; display: grid; gap: 26px; position: relative; z-index: 2; }
 .g-main.lift { margin-top: -22px; }
@@ -546,11 +550,13 @@ details.panel > summary svg { width: 18px; height: 18px; transition: transform 0
   width: 13.5mm; height: 13.5mm; display: block; background: var(--foil);
   -webkit-mask: url(/brand/sandane-logo-cream.png) center / contain no-repeat; mask: url(/brand/sandane-logo-cream.png) center / contain no-repeat;
 }
-.qr-name { font-family: var(--display); font-style: italic; font-weight: 400; font-size: 10.5mm; line-height: 1; margin-top: 1.6mm; color: #fbf4e4; letter-spacing: -0.005em; }
-.qr-by {
-  font-size: 2.2mm; line-height: 1; font-weight: 700; letter-spacing: 0.46em; text-transform: uppercase; margin-top: 1.6mm; padding-left: 0.46em;
-  background: var(--foil); -webkit-background-clip: text; background-clip: text; color: transparent;
+.qr-name {
+  font-family: var(--font-brand), var(--font-body), sans-serif; font-weight: 400; font-size: 7.4mm; line-height: 1; margin-top: 2.6mm;
+  color: #fbf4e4; letter-spacing: 0.32em; margin-right: -0.32em; text-transform: uppercase;
 }
+.qr-by { display: flex; align-items: center; gap: 2mm; margin-top: 2.2mm; font-size: 2mm; line-height: 1; font-weight: 700; letter-spacing: 0.4em; text-transform: uppercase; }
+.qr-by span { margin-right: -0.4em; background: var(--foil); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.qr-by i { width: 5mm; height: 0.25mm; background: var(--foil); }
 .qr-arch {
   position: relative; z-index: 1; margin-top: 3.3mm; width: 66mm; padding: 5mm 0 3mm; display: grid; justify-items: center;
   background: linear-gradient(180deg, #fffaf0, #f7eedd); color: var(--ink);
@@ -664,3 +670,18 @@ details.panel > summary svg { width: 18px; height: 18px; transition: transform 0
   .gl-card { page: guidelines; break-after: page; box-shadow: none; border-radius: 0; }
   .gl-card:last-child { break-after: auto; }
 }
+
+/* The Catarina wordmark (src/components/wordmark.tsx): Tenor Sans capitals, wide spacing,
+   "by Sandane Homes" between two short rules. Variants set size and colour. */
+.wordmark { display: inline-grid; justify-items: center; gap: 0.55em; line-height: 1; }
+.wm-name { font-family: var(--font-brand), var(--font-body), sans-serif; font-weight: 400; font-size: 1.3rem; text-transform: uppercase; letter-spacing: 0.32em; margin-right: -0.32em; }
+.wm-by { display: inline-flex; align-items: center; gap: 0.8em; font-family: var(--font-body); font-weight: 600; font-size: 0.5rem; letter-spacing: 0.34em; text-transform: uppercase; color: var(--wm-accent, currentColor); }
+.wm-by > span { margin-right: -0.34em; }
+.wm-by::before, .wm-by::after { content: ""; width: 1.9em; height: 1px; background: currentColor; opacity: 0.75; }
+.wm-hero { color: #fbf4e4; --wm-accent: var(--gold); }
+.wm-hero .wm-name { font-size: 1.02rem; }
+.wm-hero .wm-by { font-size: 0.46rem; }
+.wm-nav .wm-name { font-size: 1rem; }
+.wm-ink { color: var(--forest); --wm-accent: #8a6a32; }
+.wm-ink .wm-name { font-size: 1.45rem; }
+.wm-ink .wm-by { font-size: 0.55rem; }

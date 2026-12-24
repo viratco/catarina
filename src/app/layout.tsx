@@ -1,9 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Sans, Fraunces } from "next/font/google";
+import { DM_Sans, Fraunces, Tenor_Sans } from "next/font/google";
 import "./globals.css";
 
 const display = Fraunces({ subsets: ["latin"], variable: "--font-display", axes: ["opsz", "SOFT"], display: "swap" });
 const body = DM_Sans({ subsets: ["latin"], variable: "--font-body", display: "swap" });
+// The Catarina wordmark: wide-spaced Tenor Sans capitals (option 12 on the wordmark canvas).
+const brand = Tenor_Sans({ subsets: ["latin"], weight: "400", variable: "--font-brand", display: "swap" });
 
 export const metadata: Metadata = {
   title: "Catarina · Guest services",
@@ -21,7 +23,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable}`}>
+    <html lang="en" className={`${display.variable} ${body.variable} ${brand.variable}`}>
       <body>{children}</body>
     </html>
   );

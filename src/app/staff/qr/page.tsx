@@ -68,7 +68,11 @@ export default async function QrPage() {
                   <header className="qr-head">
                     <span className="qr-logo" role="img" aria-label="Sandane Homes" />
                     <h2 className="qr-name">Catarina</h2>
-                    <p className="qr-by">by Sandane Homes</p>
+                    <p className="qr-by">
+                      <i aria-hidden="true" />
+                      <span>by Sandane Homes</span>
+                      <i aria-hidden="true" />
+                    </p>
                   </header>
                   <div className="qr-arch">
                     <p className="qr-room">{room.name}</p>

@@ -9,6 +9,7 @@ import { BreakfastMenu } from "./breakfast";
 import { SERVICES, ServiceSheet } from "./service";
 import { Toast, type ToastState } from "./ui";
 import { WifiPass } from "./wifi";
+import { Wordmark } from "@/components/wordmark";
 
 type Tab = "home" | "breakfast" | "activity";
 const TABS: Tab[] = ["home", "breakfast", "activity"];
@@ -64,20 +65,13 @@ export function GuestApp({ data, greeting }: { data: GuestRoomData; greeting: st
         <div className="g-tab">
           <header className="hero">
             <div className="hero-top">
-              <div className="brand">
-                <span className="brand-mark">{firstName.charAt(0)}</span>
-                <span className="brand-text">
-                  {firstName}
-                  <br />
-                  by Sandane Homes
-                </span>
-              </div>
+              <Wordmark name={firstName} className="wm-hero" />
               <span className="room-pill">{room.name}</span>
             </div>
             <div className="hero-greet">
               <p suppressHydrationWarning>{greeting},</p>
               <h1>
-                welcome to <em>{firstName}</em>
+                welcome to <em className="wm-greet">{firstName}</em>
               </h1>
             </div>
           </header>
