@@ -526,7 +526,8 @@ details.panel > summary svg { width: 18px; height: 18px; transition: transform 0
 .keypad button.fn { background: transparent; border-color: transparent; font-family: var(--body); font-size: 0.9rem; color: var(--ink-2); }
 .keypad button svg { width: 22px; height: 22px; }
 
-/* QR cards: 98 x 138 mm, four to an A4 sheet when printed */
+/* QR cards: 98 x 138 mm, four to an A4 sheet when printed. No masks, blurred shadows or
+   text-clipped gradients: some PDF viewers and print shops draw those as solid boxes. */
 .qr-sheets { display: flex; flex-wrap: wrap; gap: 22px; }
 .qr-sheet { display: contents; }
 .qr-card {
@@ -547,24 +548,23 @@ details.panel > summary svg { width: 18px; height: 18px; transition: transform 0
 .qr-card::after { inset: 3.7mm; border: 0.15mm solid var(--gold-line); opacity: 0.4; }
 .qr-head { position: relative; z-index: 1; padding-top: 5.4mm; display: grid; justify-items: center; }
 .qr-logo {
-  width: 13.5mm; height: 13.5mm; display: block; background: var(--foil);
-  -webkit-mask: url(/brand/sandane-logo-cream.png) center / contain no-repeat; mask: url(/brand/sandane-logo-cream.png) center / contain no-repeat;
+  width: 13.5mm; height: 13.5mm; display: block; background: url(/brand/sandane-logo-gold.png) center / contain no-repeat;
 }
 .qr-name {
   font-family: var(--font-brand), var(--font-body), sans-serif; font-weight: 400; font-size: 7.4mm; line-height: 1; margin-top: 2.6mm;
   color: #fbf4e4; letter-spacing: 0.32em; margin-right: -0.32em; text-transform: uppercase;
 }
 .qr-by { display: flex; align-items: center; gap: 2mm; margin-top: 2.2mm; font-size: 2mm; line-height: 1; font-weight: 700; letter-spacing: 0.4em; text-transform: uppercase; }
-.qr-by span { margin-right: -0.4em; background: var(--foil); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.qr-by span { margin-right: -0.4em; color: #dfc07e; }
 .qr-by i { width: 5mm; height: 0.25mm; background: var(--foil); }
 .qr-arch {
   position: relative; z-index: 1; margin-top: 3.3mm; width: 66mm; padding: 5mm 0 3mm; display: grid; justify-items: center;
   background: linear-gradient(180deg, #fffaf0, #f7eedd); color: var(--ink);
-  border-radius: 33mm 33mm 3mm 3mm; box-shadow: 0 0 0 0.35mm var(--gold-line), 0 0 0 1.3mm rgba(15, 36, 29, 0.9), 0 0 0 1.5mm rgba(212, 177, 108, 0.55), 0 2mm 5mm rgba(0, 0, 0, 0.35);
+  border-radius: 33mm 33mm 3mm 3mm; box-shadow: 0 0 0 0.35mm var(--gold-line), 0 0 0 1.3mm rgba(15, 36, 29, 0.9), 0 0 0 1.5mm rgba(212, 177, 108, 0.55);
 }
 .qr-room { font-family: var(--display); font-weight: 500; font-size: 5.2mm; line-height: 1; color: #14302a; }
 .qr-room::after { content: ""; display: block; width: 9mm; height: 0.3mm; margin: 1.6mm auto 0; background: var(--foil); }
-.qr-frame { width: 41mm; height: 41mm; margin-top: 2mm; padding: 1.2mm; border-radius: 2.6mm; background: #fff; box-shadow: 0 0.4mm 1.6mm rgba(20, 48, 42, 0.14); }
+.qr-frame { width: 41mm; height: 41mm; margin-top: 2mm; padding: 1.2mm; border-radius: 2.6mm; background: #fff; box-shadow: 0 0 0 0.25mm rgba(20, 48, 42, 0.14); }
 .qr-frame svg { width: 100%; height: 100%; display: block; }
 .qr-scan { font-family: var(--display); font-weight: 500; font-size: 3.6mm; line-height: 1.1; margin-top: 2mm; color: #14302a; }
 .qr-noapp { font-size: 2.1mm; line-height: 1.2; color: #8c7350; margin-top: 0.5mm; letter-spacing: 0.04em; }
@@ -576,7 +576,7 @@ details.panel > summary svg { width: 18px; height: 18px; transition: transform 0
 .qr-feats ul { list-style: none; margin: 2.2mm 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 1.2mm 3mm; text-align: left; }
 .qr-feats li { display: flex; align-items: center; gap: 1.6mm; font-size: 2.55mm; font-weight: 500; color: #efe5cf; line-height: 1.15; }
 .qr-feats li svg { width: 2.7mm; height: 2.7mm; flex: none; color: #ecd393; padding: 0.7mm; box-sizing: content-box; border-radius: 50%; border: 0.2mm solid rgba(212, 177, 108, 0.6); }
-.qr-more { font-family: var(--display); font-style: italic; font-size: 3.1mm; line-height: 1; margin-top: 2.2mm; background: var(--foil); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.qr-more { font-family: var(--display); font-style: italic; font-size: 3.1mm; line-height: 1; margin-top: 2.2mm; color: #dfc07e; }
 @page { size: A4; margin: 6mm; }
 @media print {
   body, .s-shell { background: #fff; }

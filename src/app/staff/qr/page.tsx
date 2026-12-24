@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { headers } from "next/headers";
-import { Armchair, BedDouble, BellRing, Clock, Coffee, Flame, RotateCcw, Wine, Phone, Sparkles, ScrollText, TriangleAlert, Wifi, type LucideIcon } from "lucide-react";
+import { Armchair, BedDouble, BellRing, Clock, Coffee, Flame, RotateCcw, Wine, Phone, Sparkles, ScrollText, Wifi, type LucideIcon } from "lucide-react";
 import { PrintButton } from "@/components/print-button";
 import { StaffNav } from "@/components/staff-nav";
 import { rpc } from "@/lib/db";
@@ -13,12 +13,18 @@ import type { StaffSetupData } from "@/lib/types";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "QR codes · Catarina staff" };
 
+// Printed cards must never point at a computer on this network: a local address
+// (localhost, 127.0.0.1, 192.168.x) is swapped for the live site.
+const LIVE_URL = "https://catarina-rooms.vercel.app";
+const isLocal = (url: string) => /localhost|127\.0\.0\.1|192\.168\.|\.local\b/.test(url);
+
 async function baseUrl(): Promise<string> {
-  if (process.env.NEXT_PUBLIC_APP_URL) return process.env.NEXT_PUBLIC_APP_URL;
+  const configured = process.env.NEXT_PUBLIC_APP_URL;
+  if (configured && !isLocal(configured)) return configured;
   const list = await headers();
-  const host = list.get("x-forwarded-host") ?? list.get("host") ?? "localhost:3000";
-  const proto = list.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
-  return `${proto}://${host}`;
+  const host = list.get("x-forwarded-host") ?? list.get("host") ?? "";
+  const url = `${list.get("x-forwarded-proto") ?? "https"}://${host}`;
+  return host && !isLocal(host) ? url : LIVE_URL;
 }
 
 export default async function QrPage() {
@@ -31,7 +37,6 @@ export default async function QrPage() {
       return { room, url, svg: styledQrSvg(url, { logoHref: "/brand/sandane-mark.png", dark: "#14302a", eye: "#9a6a28" }) };
     }),
   );
-  const local = /localhost|127\.0\.0\.1|192\.168\./.test(base);
 
   return (
     <div className="s-shell">
@@ -51,15 +56,6 @@ export default async function QrPage() {
             <PrintButton />
           </div>
         </div>
-        {local ? (
-          <div className="paused no-print">
-            <TriangleAlert />
-            <div>
-              <strong>This is a local address</strong>
-              <p className="small">Print from the live site (or set NEXT_PUBLIC_APP_URL) so guests&apos; phones can open it.</p>
-            </div>
-          </div>
-        ) : null}
         <div className="qr-sheets">
           {sheets(cards, 4).map((sheet, i) => (
             <div className="qr-sheet" key={i}>
