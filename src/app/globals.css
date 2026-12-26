@@ -530,6 +530,8 @@ details.panel > summary svg { width: 18px; height: 18px; transition: transform 0
    text-clipped gradients: some PDF viewers and print shops draw those as solid boxes. */
 .qr-sheets { display: flex; flex-wrap: wrap; gap: 22px; }
 .qr-sheet { display: contents; }
+.qr-item { display: grid; gap: 10px; justify-items: center; align-content: start; }
+.qr-tools { display: flex; gap: 8px; justify-content: center; }
 .qr-card {
   --foil: linear-gradient(120deg, #a87a30 0%, #ecd393 26%, #b98b3f 48%, #f5e2ab 70%, #a87a30 100%);
   --gold-line: #d4b16c;
@@ -586,6 +588,12 @@ details.panel > summary svg { width: 18px; height: 18px; transition: transform 0
   .qr-sheet { display: grid; grid-template-columns: 98mm 98mm; grid-auto-rows: 138mm; gap: 6mm 2mm; justify-content: center; break-after: page; }
   .qr-sheet:last-child { break-after: auto; }
   .qr-card { box-shadow: none; outline: 0.2mm dashed #c9c2b8; outline-offset: 0.8mm; break-inside: avoid; }
+  .qr-item { display: contents; }
+  /* "Print" under one card: only that card, centred on its own page */
+  body.printing-one .qr-sheets, body.printing-one .qr-sheet { display: block; break-after: auto; }
+  body.printing-one .qr-item { display: none; }
+  body.printing-one .qr-item.print-solo { display: block; }
+  body.printing-one .qr-item.print-solo .qr-card { margin: 70mm auto 0; }
 }
 
 /* Simple centred pages */

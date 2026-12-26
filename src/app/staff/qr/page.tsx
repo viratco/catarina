@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { headers } from "next/headers";
-import { Armchair, BedDouble, BellRing, Clock, Coffee, Flame, RotateCcw, Wine, Phone, Sparkles, ScrollText, Wifi, type LucideIcon } from "lucide-react";
-import { PrintButton } from "@/components/print-button";
+import { Armchair, BedDouble, BellRing, Clock, Coffee, Download, Flame, RotateCcw, Wine, Phone, Sparkles, ScrollText, Wifi, type LucideIcon } from "lucide-react";
+import { PrintButton, PrintCardButton } from "@/components/print-button";
 import { StaffNav } from "@/components/staff-nav";
 import { rpc } from "@/lib/db";
 import { spotByNumber, placePath } from "@/lib/places";
@@ -17,6 +17,11 @@ export const metadata = { title: "QR codes · Catarina staff" };
 // (localhost, 127.0.0.1, 192.168.x) is swapped for the live site.
 const LIVE_URL = "https://catarina-rooms.vercel.app";
 const isLocal = (url: string) => /localhost|127\.0\.0\.1|192\.168\.|\.local\b/.test(url);
+
+// Ready-made print PDFs in public/qr, made from these same cards and scan-tested. A room
+// or area without one (added later) still has the Print button.
+const READY_PDFS = new Set(["room-1", "room-2", "room-3", "room-4", "room-5", "pool-table", "terrace"]);
+const cardSlug = (number: number) => spotByNumber(number)?.slug ?? `room-${number}`;
 
 async function baseUrl(): Promise<string> {
   const configured = process.env.NEXT_PUBLIC_APP_URL;
@@ -53,6 +58,9 @@ export default async function QrPage() {
             <Link href="/staff/qr/guidelines" className="btn btn-sm">
               <ScrollText /> Guideline cards
             </Link>
+            <a href="/qr/catarina-qr-cards.pdf" download className="btn btn-sm">
+              <Download /> All cards (PDF)
+            </a>
             <PrintButton />
           </div>
         </div>
@@ -60,7 +68,8 @@ export default async function QrPage() {
           {sheets(cards, 4).map((sheet, i) => (
             <div className="qr-sheet" key={i}>
               {sheet.map(({ room, svg }) => (
-                <article className="qr-card" key={room.number}>
+                <div className="qr-item" id={`card-${cardSlug(room.number)}`} key={room.number}>
+                <article className="qr-card">
                   <header className="qr-head">
                     <span className="qr-logo" role="img" aria-label="Sandane Homes" />
                     <h2 className="qr-name">Catarina</h2>
@@ -91,6 +100,15 @@ export default async function QrPage() {
                     <p className="qr-more">…and many more</p>
                   </div>
                 </article>
+                <div className="qr-tools no-print">
+                  {READY_PDFS.has(cardSlug(room.number)) ? (
+                    <a href={`/qr/catarina-qr-${cardSlug(room.number)}.pdf`} download className="btn btn-dark btn-sm">
+                      <Download /> Download PDF
+                    </a>
+                  ) : null}
+                  <PrintCardButton cardId={`card-${cardSlug(room.number)}`} />
+                </div>
+                </div>
               ))}
             </div>
           ))}
